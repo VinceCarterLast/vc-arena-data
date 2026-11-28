@@ -117,7 +117,11 @@ function show(name){if(!R)return;const key=R.low[name.toLowerCase().replace(/^@/
     </table>
     ${x.bp&&x.bp.length?`<div class="gal"><div class="galh">Top pickups of ${R.year} ⭐</div><div class="grid">${x.bp.map(m=>`<div class="mo">${m.id?`<img src="https://assets.nbatopshot.com/media/${encodeURIComponent(m.id)}/image?width=240" alt="" loading="lazy" onerror="this.remove()">`:""}<span>${esc(m.n)} #${m.s}${m.m?"/"+m.m:""}</span><b>${usd(m.p)}</b>${addedOn(m,key)?`<small>Added ${addedOn(m,key)}</small>`:""}</div>`).join("")}</div></div>`:""}
     <div class="foot">Sales, trade-ins and gifts to other collectors all count. Data up to ${R.asof}.</div></div>
-    <div class="share"><button class="ghost" onclick="copyLink()">🔗 Copy my report card link</button></div>`}
+    <div class="share"><button class="ghost" onclick="copyLink()">🔗 Copy my report card link</button> <button class="ghost" onclick="shareX()">𝕏 Share on X</button></div>`}
+function shareX(){const x=R.users[last],g=x.g==="F"?"Incomplete":x.g;
+  const text=`My ${R.year} VC Report Card: ${g} 🏀\nHow good of a Vince Carter collector were you? via @VC15Tracker`;
+  const url=location.origin+location.pathname+"?u="+encodeURIComponent(last);
+  window.open("https://x.com/intent/post?text="+encodeURIComponent(text)+"&url="+encodeURIComponent(url),"_blank","noopener")}
 // Acquisition dates for pickups, from the arena owner data (t = days since 2020-01-01).
 // Loads after the card; if it fails the card just shows no dates.
 let OW=null;
