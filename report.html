@@ -25,8 +25,9 @@ button.ghost{background:var(--card);border:1px solid var(--line)}
 .card:before{content:"";position:absolute;left:52px;top:0;bottom:0;width:2px;background:#e8a0a8}
 @keyframes pop{from{transform:scale(.85) rotate(-2deg);opacity:0}}
 .top{display:flex;justify-content:space-between;align-items:flex-start;padding-left:44px}
-.top small{display:block;color:#6b6f80;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12px}
+.top small{display:block;color:#3a3f55;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;font-size:17px;margin-bottom:2px}
 .top b{font:800 24px Barlow}
+tr.best td{color:#b8860b;font-weight:800}
 .grade{font:700 86px Caveat,cursive;line-height:.8;color:var(--red);transform:rotate(-8deg);border:4px solid var(--red);border-radius:50%;width:120px;height:120px;
   display:flex;align-items:center;justify-content:center;flex:none}
 .grade.long{font-size:50px;letter-spacing:-2px}
@@ -83,7 +84,7 @@ select,.row input{padding:10px;border-radius:10px;border:1px solid var(--line);b
 "use strict";
 const $=id=>document.getElementById(id);
 const ORDER=["A++","A+","A","B+","B","C","D","F"];
-const NOTES={"A++":"Hall of Fame collector! VC would dunk on a 7-footer for you 🔥","A+":"Elite! Half Man, Half Amazing, all collector.",
+const NOTES={"A++":"Hall of Fame collector 🏆","A+":"Elite! Half Man, Half Amazing, all collector.",
   "A":"Excellent work. VC would be proud.","B+":"Great year, a few more pickups and you're on the honour roll.","B":"Solid. Locked in and loyal.",
   "C":"Even year. Room to grow in 2027 📈","D":"More selling than buying this year… VC believes in a comeback.","F":"Incomplete. Your VC story isn't finished yet. Finish strong in 2027 🏀"};
 let R=null,last=null;
@@ -101,6 +102,7 @@ function show(name){if(!R)return;const key=R.low[name.toLowerCase().replace(/^@/
     <table>
       <tr><td>Started the year with</td><td>${x.st}</td></tr>
       <tr><td>VC bought 🛒</td><td>${x.b} · ${usd(x.sp)}</td></tr>
+      ${x.bp?`<tr class="best"><td>Best pickup of ${R.year} ⭐</td><td>${esc(x.bp.n)} #${x.bp.s}${x.bp.m?"/"+x.bp.m:""} · ${usd(x.bp.p)}</td></tr>`:""}
       <tr><td>VC sold</td><td>${x.s} · ${usd(x.e)}</td></tr>
       ${x.gi!=null?`<tr><td>VC gifts received 📥</td><td>${x.gi}</td></tr>`:""}
       ${x.go!=null?`<tr><td>VC gifted to others 🎁</td><td>${x.go}</td></tr>`:""}
