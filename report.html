@@ -100,14 +100,15 @@ fetch("report.json?t="+Date.now()).then(r=>r.json()).then(d=>{R=d;const low={};f
 $("f").onsubmit=e=>{e.preventDefault();const v=$("u").value.trim();if(v.toLowerCase()==="billionaire"){openBill();return}show(v)};
 function show(name){if(!R)return;const key=R.low[name.toLowerCase().replace(/^@/,"")];
   if(!key){$("out").innerHTML=`<div class="miss">No VC activity found for <b>${esc(name)}</b> this year.<br>Check the spelling, or grab your first VC Moment and start your report card 🏀</div>`;return}
-  const x=R.users[key];last=key;if(x.bp&&!Array.isArray(x.bp))x.bp=[x.bp];if(x.bp)x.bp=x.bp.filter(m=>m&&m.n);history.replaceState(null,"","?u="+encodeURIComponent(key));
+  const x=R.users[key];last=key;if(x.bp&&!Array.isArray(x.bp))x.bp=[x.bp];if(x.bp)x.bp=x.bp.filter(m=>m&&m.n);const pulled=pullsFor(key,x);history.replaceState(null,"","?u="+encodeURIComponent(key));
   $("out").innerHTML=`<div class="card"><div class="top"><div><small>${R.year} report card</small><b>${esc(key)}</b></div>
     <div class="grade${x.g==="F"?" ng":x.g.length>2?" long":""}">${x.g==="F"?"I":x.g}</div></div>
     <div class="note">${NOTES[x.g]}</div>
     <table>
-      <tr><td>Started the year with</td><td>${x.st}</td></tr>
+      <tr><td>Started the year with</td><td>${x.st-pulled}</td></tr>
       <tr><td>VC bought 🛒</td><td>${x.b} · ${usd(x.sp)}</td></tr>
       ${x.bp&&x.bp.length?`<tr class="best"><td>Best pickup of ${R.year} ⭐</td><td>${esc(x.bp[0].n)} #${x.bp[0].s}${x.bp[0].m?"/"+x.bp[0].m:""} · ${usd(x.bp[0].p)}</td></tr>`:""}
+      ${pulled?`<tr><td>VC pulled from packs 📦</td><td>${pulled}</td></tr>`:""}
       <tr><td>VC sold</td><td>${x.s} · ${usd(x.e)}</td></tr>
       ${x.gi!=null?`<tr><td>VC gifts received 📥</td><td>${x.gi}</td></tr>`:""}
       ${x.go!=null?`<tr><td>VC gifted to others 🎁</td><td>${x.go}</td></tr>`:""}
@@ -130,6 +131,14 @@ fetch("arena_owners.json?t="+Date.now()).then(r=>r.json()).then(d=>{d.ix={};d.na
 function addedOn(m,user){if(!OW)return"";const S=OW.sets[BPKEY[m.n]],i=m.s-1;
   if(!S||S.o[i]!==OW.ix[user]||!S.t[i])return"";   // only date it if he still holds it
   return new Date(Date.UTC(2020,0,1)+S.t[i]*864e5).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})}
+// Pack pulls: VC he still holds, got this year, with no purchase or gift record and not one of his pickups.
+// report.json counts these in "started the year with", so we move them to their own line.
+// Capped at that start count so we never go below 0. Doesn't change the grade.
+function pullsFor(user,x){if(!OW||!(user in OW.ix))return 0;const me=OW.ix[user],y0=Math.floor((Date.UTC(R.year,0,1)-Date.UTC(2020,0,1))/864e5);
+  const picks=new Set((x.bp||[]).map(m=>BPKEY[m.n]+":"+m.s));let n=0;
+  for(const k in OW.sets){const S=OW.sets[k];for(let i=0;i<S.o.length;i++){if(S.o[i]!==me||(S.t[i]||0)<y0)continue;const s=String(i+1);
+    if(picks.has(k+":"+s)||(S.gh&&S.gh[s])||(S.sh&&(S.sh[s]||[]).some(h=>h[h.length-1]===me)))continue;n++}}
+  return Math.min(n,x.st||0)}
 function usd(n){return "$"+Math.round(n||0).toLocaleString()}
 function copyLink(){const u=location.origin+location.pathname+"?u="+encodeURIComponent(last);navigator.clipboard&&navigator.clipboard.writeText(u);
   event.target.textContent="✅ Copied"}
