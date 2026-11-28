@@ -99,7 +99,7 @@ fetch("report.json?t="+Date.now()).then(r=>r.json()).then(d=>{R=d;const low={};f
 $("f").onsubmit=e=>{e.preventDefault();const v=$("u").value.trim();if(v.toLowerCase()==="billionaire"){openBill();return}show(v)};
 function show(name){if(!R)return;const key=R.low[name.toLowerCase().replace(/^@/,"")];
   if(!key){$("out").innerHTML=`<div class="miss">No VC activity found for <b>${esc(name)}</b> this year.<br>Check the spelling, or grab your first VC Moment and start your report card 🏀</div>`;return}
-  const x=R.users[key];last=key;history.replaceState(null,"","?u="+encodeURIComponent(key));
+  const x=R.users[key];last=key;if(x.bp&&!Array.isArray(x.bp))x.bp=[x.bp];if(x.bp)x.bp=x.bp.filter(m=>m&&m.n);history.replaceState(null,"","?u="+encodeURIComponent(key));
   $("out").innerHTML=`<div class="card"><div class="top"><div><small>${R.year} report card</small><b>${esc(key)}</b></div>
     <div class="grade${x.g==="F"?" ng":x.g.length>2?" long":""}">${x.g==="F"?"I":x.g}</div></div>
     <div class="note">${NOTES[x.g]}</div>
