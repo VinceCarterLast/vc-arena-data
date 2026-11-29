@@ -39,6 +39,12 @@ button:hover{border-color:var(--purple)}
 .box a{color:var(--gold);font-weight:800}
 #panel{position:fixed;top:118px;right:14px;z-index:7;width:min(320px,92vw);max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:none}
 #panel.on{display:block}
+#mine{position:fixed;top:118px;right:14px;z-index:8;width:min(340px,92vw);max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:none}
+#mine.on{display:block}
+#mine input{width:100%;margin:6px 0}
+#mRes{margin-top:8px;font-size:14px}
+#mRes .ids{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#mRes .ids button{padding:4px 8px;font-size:13px}
 #panel label{display:block;font:800 12px Barlow;color:var(--muted);margin:8px 0 3px;text-transform:uppercase;letter-spacing:.5px}
 #panel select{width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:#0e1019;color:#fff;font:700 14px Barlow}
 #jotd{position:fixed;left:14px;bottom:34px;z-index:6;display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--gold);
@@ -65,6 +71,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
     <button id="go">Find</button>
     <button id="cubeBtn" title="Cube view">🧊 Cube</button>
     <button id="rnd" title="Random Joker">🎲</button>
+    <button id="mineBtn" title="See which Jokers a wallet holds">👛 My Jokers</button>
     <button id="filt" hidden>🎛️ Filter</button>
     <button id="fit" title="See the whole wall">⤢</button>
   </div>
@@ -72,6 +79,13 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
 <div id="tip" hidden></div>
 <div id="jotd" hidden><img id="jImg" alt=""><div><b>JOKER OF THE DAY</b><span id="jTxt"></span></div></div>
 <div id="panel"><div id="sels"></div><div id="match"></div><button id="clear" style="margin-top:8px;width:100%">Clear filters</button></div>
+<div id="mine">
+  <b>👛 Find my Jokers</b>
+  <div class="sub">Paste a Flow / Dapper wallet address (starts with 0x). Read-only: nothing to connect or sign.</div>
+  <input id="wAddr" type="text" placeholder="0x1234abcd5678ef90" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <div style="display:flex;gap:6px"><button id="wGo" style="flex:1">Show my Jokers</button><button id="wClear">Clear</button></div>
+  <div id="mRes"></div>
+</div>
 <div id="modal"><div class="box">
   <img id="mImg" alt="">
   <h2 id="mTitle"></h2>
@@ -81,7 +95,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
   <button id="copy" style="margin-top:10px">🔗 Copy link to this Joker</button>
   <p class="sub" style="margin:8px 0 0">Tap outside to close</p>
 </div></div>
-<footer>Built for the Jolly Joker Sports Society community by @VC15Tracker · ⭐ = holders who shared their X · We'll never DM you first or ask for your wallet.</footer>
+<footer>Built for the Jolly Joker Sports Society community by @VC15Tracker · ⭐ = holders who shared their X · We'll never DM you first or ask you to connect a wallet.</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), cv=$("c"), ctx=cv.getContext("2d");
@@ -158,8 +172,60 @@ function buildFilters(){const types={};for(const tr of Object.values(T.traits))f
 function applyF(){const act=Object.entries(F).filter(([k,v])=>v);if(!act.length){MATCH=null;$("match").textContent="";draw();return}
   MATCH=new Set(D.ids.filter(id=>{const tr=T.traits[id];return tr&&act.every(([k,v])=>tr[k]===v)}));
   $("match").textContent=`${MATCH.size.toLocaleString()} Jokers match`;draw()}
-$("filt").onclick=e=>{e.stopPropagation();$("panel").classList.toggle("on")};
+$("filt").onclick=e=>{e.stopPropagation();$("mine").classList.remove("on");$("panel").classList.toggle("on")};
 $("clear").onclick=()=>{F={};document.querySelectorAll("#sels select").forEach(x=>x.value="");applyF()};
+
+// ---------- Find my Jokers: read a wallet's Jokers straight from the Flow blockchain (read-only) ----------
+const FLOW="https://rest-mainnet.onflow.org/v1/scripts";
+const SCRIPTS=[
+`import JollyJokers from 0x699bf284101a76f1
+access(all) fun main(addr: Address): [UInt64] {
+  let acct = getAccount(addr)
+  var ids: [UInt64] = []
+  acct.storage.forEachPublic(fun (path: PublicPath, type: Type): Bool {
+    if let c = acct.capabilities.borrow<&JollyJokers.Collection>(path) {
+      for id in c.getIDs() { if !ids.contains(id) { ids.append(id) } }
+    }
+    return true
+  })
+  return ids
+}`,
+`import JollyJokers from 0x699bf284101a76f1
+import NonFungibleToken from 0x1d7e57aa55817448
+access(all) fun main(addr: Address): [UInt64] {
+  if let c = getAccount(addr).capabilities.borrow<&{NonFungibleToken.CollectionPublic}>(JollyJokers.CollectionPublicPath) {
+    return c.getIDs()
+  }
+  return []
+}`];
+async function walletJokers(addr){let last;
+  for(const code of SCRIPTS){try{
+    const r=await fetch(FLOW,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({script:btoa(code),arguments:[btoa(JSON.stringify({type:"Address",value:addr}))]})});
+    const t=await r.json();if(!r.ok)throw new Error(t&&t.message||("HTTP "+r.status));
+    const v=JSON.parse(atob(t));return (v.value||[]).map(x=>Number(x.value)).filter(id=>id in pos).sort((a,b)=>a-b)}
+    catch(e){last=e}}
+  throw last}
+let MINE=null;
+async function showWallet(raw){let a=(raw||"").trim().toLowerCase();if(!a.startsWith("0x"))a="0x"+a;
+  if(!/^0x[0-9a-f]{16}$/.test(a)){$("mRes").innerHTML=`<span style="color:#e5484d">That doesn't look like a Flow address. It should be 0x followed by 16 letters/numbers.</span>`;return}
+  $("wAddr").value=a;$("mRes").textContent="🃏 Checking the blockchain…";
+  try{const ids=await walletJokers(a);toWall();
+    if(T)for(const id of ids)T.owners[id]=a;
+    MINE=new Set(ids);MATCH=ids.length?MINE:null;draw();
+    const q=new URLSearchParams(location.search);q.set("w",a);history.replaceState(null,"","?"+q.toString());
+    $("mRes").innerHTML=ids.length
+      ?`<b style="color:var(--gold)">${short(a)} holds ${ids.length} Jolly Joker${ids.length>1?"s":""}</b><div class="sub">Lit up on the wall. Tap one to jump to it.</div>
+        <div class="ids">${ids.map(id=>`<button data-id="${id}">#${id}</button>`).join("")}</div>`
+      :`No Jolly Jokers found in ${short(a)}.`;
+    document.querySelectorAll("#mRes .ids button").forEach(b=>b.onclick=()=>find(Number(b.dataset.id)));
+    if(ids.length===1)find(ids[0]);else if(ids.length)fit()}
+  catch(e){$("mRes").innerHTML=`<span style="color:#e5484d">Couldn't read that wallet right now. Try again in a minute.</span><div class="sub">${String(e.message||e).slice(0,140)}</div>`}}
+$("mineBtn").onclick=e=>{e.stopPropagation();$("panel").classList.remove("on");$("mine").classList.toggle("on");if($("mine").classList.contains("on"))$("wAddr").focus()};
+$("wGo").onclick=()=>showWallet($("wAddr").value);
+$("wAddr").addEventListener("keydown",e=>{if(e.key==="Enter")showWallet($("wAddr").value)});
+$("wClear").onclick=()=>{MINE=null;$("mRes").textContent="";$("wAddr").value="";const q=new URLSearchParams(location.search);q.delete("w");
+  history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:""));applyF()};
 
 fetch("jj.json?t="+Date.now()).then(r=>r.json()).then(d=>{D=d;
   d.ids.forEach((id,n)=>pos[id]=[(n%d.cols)*d.tile,Math.floor(n/d.cols)*d.tile]);
@@ -168,6 +234,7 @@ fetch("jj.json?t="+Date.now()).then(r=>r.json()).then(d=>{D=d;
   IMG.onload=()=>{$("load").remove();size();
     const day=Math.floor(Date.now()/864e5),J=d.ids[(day*2654435761>>>0)%d.ids.length];
     $("jImg").src=full(J);$("jTxt").textContent="#"+J+" · tap to visit";$("jotd").hidden=false;$("jotd").onclick=()=>{toWall();find(J)};
+    const w=new URLSearchParams(location.search).get("w");if(w){fit();$("mine").classList.add("on");showWallet(w);return}
     const h=Number(location.hash.slice(1));if(h){fit();find(h);return}
     intro(J)};
   IMG.src="jj_wall.jpg?v="+d.built;
