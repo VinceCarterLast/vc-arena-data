@@ -127,7 +127,7 @@ function pump(){while(loading<12&&QUEUE.length){const[im,id]=QUEUE.shift();if(!H
 function short(a){return a.slice(0,6)+"…"+a.slice(-4)}
 function open(id){const tr=T&&T.traits[id],ow=(OWN&&OWN.owners[id])||(T&&T.owners[id]);
   $("mTraits").innerHTML=tr?Object.entries(tr).map(([k,v])=>`<span><b>${k}:</b> ${v}</span>`).join(""):"";
-  $("mOwner").innerHTML=ow?`Held by <a href="https://www.flowscan.io/account/${ow}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${short(ow)}</a>`:"";
+  $("mOwner").innerHTML=ow?`Held by <a href="https://www.flowscan.io/account/${ow}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${typeof nameOf==="function"?nameOf(ow):short(ow)}</a>`:"";
   CUR=id;const m=M&&M[id];
   $("mX").innerHTML=m&&m.x?`⭐ <a href="https://x.com/${m.x}" target="_blank" rel="noopener" onclick="event.stopPropagation()">@${m.x}</a> on X`
     :`<span class="sub">Own this Joker? DM <a href="https://x.com/VC15Tracker" target="_blank" rel="noopener" onclick="event.stopPropagation()">@VC15Tracker</a> on X to add your X handle here.</span>`;
@@ -208,12 +208,20 @@ async function walletJokers(addr){let last;
     catch(e){last=e}}
   throw last}
 let MINE=null, OWN=null;
+const LABELS={"0x699bf284101a76f1":"Jolly Joker team"};   // known wallets get a name instead of an address
+const nameOf=a=>LABELS[a]||short(a);
 function ownerStats(){if(!OWN||!D)return;
   $("count").innerHTML=`All ${D.ids.length.toLocaleString()} Jolly Jokers on one wall · <b style="color:var(--gold)">${OWN.unique.toLocaleString()} unique holders</b> found (${OWN.found.toLocaleString()} of ${OWN.total.toLocaleString()} Jokers located, ${OWN.asof})`;
-  const top=Object.entries(OWN.holders).slice(0,10);
-  $("mTop").innerHTML=`<label style="display:block;font:800 12px Barlow;color:var(--muted);margin:12px 0 4px;text-transform:uppercase">🏆 Top holders</label>`+
-    top.map(([a,n],i)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0"><a href="#" data-w="${a}" style="color:#fff">${i+1}. ${short(a)}</a><b style="color:var(--gold)">${n}</b></div>`).join("");
-  document.querySelectorAll("#mTop a").forEach(x=>x.onclick=e=>{e.preventDefault();showWallet(x.dataset.w)})}
+  showTop()}
+let TOPN=10;
+function rankOf(a){if(!OWN||!OWN.holders[a])return null;const n=OWN.holders[a];   // tied wallets share a rank
+  return 1+Object.values(OWN.holders).filter(x=>x>n).length}
+function showTop(){if(!OWN)return;const all=Object.entries(OWN.holders),me=($("wAddr").value||"").toLowerCase();
+  $("mTop").innerHTML=`<label style="display:block;font:800 12px Barlow;color:var(--muted);margin:12px 0 4px;text-transform:uppercase">🏆 Top holders (${all.length.toLocaleString()} wallets)</label>`+
+    all.slice(0,TOPN).map(([a,n])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0${a===me?";background:#f2c94c22;border-radius:6px":""}"><a href="#" data-w="${a}" style="color:#fff">${rankOf(a)}. ${nameOf(a)}</a><b style="color:var(--gold)">${n}</b></div>`).join("")+
+    (TOPN<all.length?`<button id="more" style="width:100%;margin-top:6px">Show more</button>`:"");
+  document.querySelectorAll("#mTop a").forEach(x=>x.onclick=e=>{e.preventDefault();showWallet(x.dataset.w)});
+  const m=$("more");if(m)m.onclick=()=>{TOPN+=50;showTop()}}
 async function showWallet(raw){let a=(raw||"").trim().toLowerCase();if(!a.startsWith("0x"))a="0x"+a;
   if(!/^0x[0-9a-f]{16}$/.test(a)){$("mRes").innerHTML=`<span style="color:#e5484d">That doesn't look like a Flow address. It should be 0x followed by 16 letters/numbers.</span>`;return}
   $("wAddr").value=a;$("mRes").textContent="🃏 Checking the blockchain…";
@@ -222,10 +230,11 @@ async function showWallet(raw){let a=(raw||"").trim().toLowerCase();if(!a.starts
     MINE=new Set(ids);MATCH=ids.length?MINE:null;draw();
     const q=new URLSearchParams(location.search);q.set("w",a);history.replaceState(null,"","?"+q.toString());
     $("mRes").innerHTML=ids.length
-      ?`<b style="color:var(--gold)">${short(a)} holds ${ids.length} Jolly Joker${ids.length>1?"s":""}</b><div class="sub">Lit up on the wall. Tap one to jump to it.</div>
+      ?`<b style="color:var(--gold)">${nameOf(a)} holds ${ids.length} Jolly Joker${ids.length>1?"s":""}</b>${rankOf(a)?`<div style="margin-top:2px">🏆 Ranked <b>#${rankOf(a)}</b> of ${Object.keys(OWN.holders).length.toLocaleString()} holders</div>`:""}<div class="sub">Lit up on the wall. Tap one to jump to it.</div>
         <div class="ids">${ids.map(id=>`<button data-id="${id}">#${id}</button>`).join("")}</div>`
       :`No Jolly Jokers found in ${short(a)}.`;
     document.querySelectorAll("#mRes .ids button").forEach(b=>b.onclick=()=>find(Number(b.dataset.id)));
+    const rk=rankOf(a);if(rk&&rk>TOPN)TOPN=Math.ceil(rk/50)*50;showTop();
     if(ids.length===1)find(ids[0]);else if(ids.length)fit()}
   catch(e){$("mRes").innerHTML=`<span style="color:#e5484d">Couldn't read that wallet right now. Try again in a minute.</span><div class="sub">${String(e.message||e).slice(0,140)}</div>`}}
 $("mineBtn").onclick=e=>{e.stopPropagation();$("panel").classList.remove("on");$("mine").classList.toggle("on");if($("mine").classList.contains("on"))$("wAddr").focus()};
