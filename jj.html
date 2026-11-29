@@ -37,16 +37,13 @@ button:hover{border-color:var(--purple)}
 .box img{width:100%;border-radius:12px;background:#000;aspect-ratio:1}
 .box h2{margin:10px 0 4px;font:400 30px Bangers,sans-serif;letter-spacing:1px}
 .box a{color:var(--gold);font-weight:800}
-#panel{position:fixed;top:118px;right:14px;z-index:7;width:min(320px,92vw);max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:none}
+#panel{position:fixed;top:118px;left:14px;z-index:7;width:min(220px,80vw);max-height:calc(100vh - 140px);overflow:auto;background:#12141d;border:1px solid var(--line);border-radius:14px;padding:10px;display:none}
 #panel.on{display:block}
-#mine{position:fixed;top:118px;right:14px;z-index:8;width:min(340px,92vw);max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:none}
-#mine.on{display:block}
-#mine input{width:100%;margin:6px 0}
-#mRes{margin-top:8px;font-size:14px}
-#mRes .ids{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-#mRes .ids button{padding:4px 8px;font-size:13px}
 #panel label{display:block;font:800 12px Barlow;color:var(--muted);margin:8px 0 3px;text-transform:uppercase;letter-spacing:.5px}
-#panel select{width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:#0e1019;color:#fff;font:700 14px Barlow}
+#panel select{width:100%;padding:9px 10px;margin-top:7px;border-radius:7px;border:0;background:#1f2230;color:#e8e9ef;font:700 13px Barlow;cursor:pointer;appearance:auto}
+#panel select:hover{background:#2a2e40}
+#panel .chips span{display:inline-block;margin:5px 0 0 4px;background:#2a2e40;border-radius:6px;padding:3px 8px;font:700 11px Barlow;color:#fff}
+#panel .chips b{cursor:pointer;color:#aab;margin-left:4px}
 #jotd{position:fixed;left:14px;bottom:34px;z-index:6;display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--gold);
   border-radius:14px;padding:6px 12px 6px 6px;cursor:pointer;box-shadow:0 6px 20px #0008}
 #jotd img{width:46px;height:46px;border-radius:9px}
@@ -71,22 +68,13 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
     <button id="go">Find</button>
     <button id="cubeBtn" title="Cube view">🧊 Cube</button>
     <button id="rnd" title="Random Joker">🎲</button>
-    <button id="mineBtn" title="See which Jokers a wallet holds">👛 My Jokers</button>
     <button id="filt" hidden>🎛️ Filter</button>
     <button id="fit" title="See the whole wall">⤢</button>
   </div>
 </header>
 <div id="tip" hidden></div>
 <div id="jotd" hidden><img id="jImg" alt=""><div><b>JOKER OF THE DAY</b><span id="jTxt"></span></div></div>
-<div id="panel"><div id="sels"></div><div id="match"></div><button id="clear" style="margin-top:8px;width:100%">Clear filters</button></div>
-<div id="mine">
-  <b>👛 Find my Jokers</b>
-  <div class="sub">Paste a Flow / Dapper wallet address (starts with 0x). Read-only: nothing to connect or sign.</div>
-  <input id="wAddr" type="text" placeholder="0x1234abcd5678ef90" autocomplete="off" autocapitalize="none" spellcheck="false">
-  <div style="display:flex;gap:6px"><button id="wGo" style="flex:1">Show my Jokers</button><button id="wClear">Clear</button></div>
-  <div id="mRes"></div>
-  <div id="mTop"></div>
-</div>
+<div id="panel"><button id="clear" style="margin:0 0 4px;width:100%;font-size:11px;letter-spacing:1px;opacity:.75">CLEAR FILTERS</button><div id="sels"></div><div id="match"></div></div>
 <div id="modal"><div class="box">
   <img id="mImg" alt="">
   <h2 id="mTitle"></h2>
@@ -96,7 +84,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
   <button id="copy" style="margin-top:10px">🔗 Copy link to this Joker</button>
   <p class="sub" style="margin:8px 0 0">Tap outside to close</p>
 </div></div>
-<footer>Built for the Jolly Joker Sports Society community by @VC15Tracker · ⭐ = holders who shared their X · We'll never DM you first or ask you to connect a wallet.</footer>
+<footer>Built for the Jolly Joker Sports Society community by @VC15Tracker · ⭐ = holders who shared their X · We'll never DM you first or ask for your wallet.</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), cv=$("c"), ctx=cv.getContext("2d");
@@ -125,9 +113,9 @@ function hiRes(id){let im=HI.get(id);if(im)return im;
 function pump(){while(loading<12&&QUEUE.length){const[im,id]=QUEUE.shift();if(!HI.has(id))continue;loading++;
   im.onload=im.onerror=()=>{loading--;pump();clearTimeout(pump.t);pump.t=setTimeout(draw,60)};im.src=full(id)}}
 function short(a){return a.slice(0,6)+"…"+a.slice(-4)}
-function open(id){const tr=T&&T.traits[id],ow=(OWN&&OWN.owners[id])||(T&&T.owners[id]);
+function open(id){const tr=T&&T.traits[id],ow=T&&T.owners[id];
   $("mTraits").innerHTML=tr?Object.entries(tr).map(([k,v])=>`<span><b>${k}:</b> ${v}</span>`).join(""):"";
-  $("mOwner").innerHTML=ow?`Held by <a href="https://www.flowscan.io/account/${ow}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${typeof nameOf==="function"?nameOf(ow):short(ow)}</a>`:"";
+  $("mOwner").innerHTML=ow?`Held by <a href="https://www.flowscan.io/account/${ow}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${short(ow)}</a>`:"";
   CUR=id;const m=M&&M[id];
   $("mX").innerHTML=m&&m.x?`⭐ <a href="https://x.com/${m.x}" target="_blank" rel="noopener" onclick="event.stopPropagation()">@${m.x}</a> on X`
     :`<span class="sub">Own this Joker? DM <a href="https://x.com/VC15Tracker" target="_blank" rel="noopener" onclick="event.stopPropagation()">@VC15Tracker</a> on X to add your X handle here.</span>`;
@@ -166,82 +154,21 @@ $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){toWall();find(Number($
 $("fit").onclick=()=>{hi=null;fit()};
 addEventListener("resize",size);
 window.JJ={get D(){return D},get IMG(){return IMG},open:id=>{hi=id;open(id)},ready:()=>!!(D&&IMG.complete)};
+const FORDER=["Background","Clothes","Eyes","Eyewear","Head","Mouth","Necklace","Nose","Skin","Stripes"];
 function buildFilters(){const types={};for(const tr of Object.values(T.traits))for(const[k,v]of Object.entries(tr)){(types[k]??={})[v]=(types[k][v]||0)+1}
-  $("sels").innerHTML=Object.keys(types).sort().map(k=>`<label>${k}</label><select data-k="${k}"><option value="">Any</option>`+
-    Object.entries(types[k]).sort((a,b)=>a[0].localeCompare(b[0])).map(([v,n])=>`<option value="${v.replace(/"/g,"&quot;")}">${v} (${n})</option>`).join("")+`</select>`).join("");
-  document.querySelectorAll("#sels select").forEach(sel=>sel.onchange=()=>{F[sel.dataset.k]=sel.value;applyF()});$("filt").hidden=false}
+  const keys=Object.keys(types).sort((a,b)=>((FORDER.indexOf(a)+99)%99)-((FORDER.indexOf(b)+99)%99)||a.localeCompare(b));
+  $("sels").innerHTML=keys.map(k=>`<select data-k="${k}" title="${k}"><option value="">${k}</option>`+
+    Object.entries(types[k]).sort((a,b)=>a[0].localeCompare(b[0])).map(([v,n])=>`<option value="${v.replace(/"/g,"&quot;")}">${v} (${n})</option>`).join("")+`</select><div class="chips" data-c="${k}"></div>`).join("");
+  document.querySelectorAll("#sels select").forEach(sel=>sel.onchange=()=>{F[sel.dataset.k]=sel.value;chips();applyF()});$("filt").hidden=false;
+  if(innerWidth>900)$("panel").classList.add("on")}
+function chips(){document.querySelectorAll("#sels .chips").forEach(c=>{const k=c.dataset.c,v=F[k];
+  c.innerHTML=v?`<span>${v.replace(/</g,"&lt;")} <b data-k="${k}">×</b></span>`:"";
+  c.querySelectorAll("b").forEach(b=>b.onclick=()=>{F[b.dataset.k]="";document.querySelector(`#sels select[data-k="${b.dataset.k}"]`).value="";chips();applyF()})})}
 function applyF(){const act=Object.entries(F).filter(([k,v])=>v);if(!act.length){MATCH=null;$("match").textContent="";draw();return}
   MATCH=new Set(D.ids.filter(id=>{const tr=T.traits[id];return tr&&act.every(([k,v])=>tr[k]===v)}));
   $("match").textContent=`${MATCH.size.toLocaleString()} Jokers match`;draw()}
-$("filt").onclick=e=>{e.stopPropagation();$("mine").classList.remove("on");$("panel").classList.toggle("on")};
-$("clear").onclick=()=>{F={};document.querySelectorAll("#sels select").forEach(x=>x.value="");applyF()};
-
-// ---------- Find my Jokers: read a wallet's Jokers straight from the Flow blockchain (read-only) ----------
-const FLOW="https://rest-mainnet.onflow.org/v1/scripts";
-const SCRIPTS=[
-`import JollyJokers from 0x699bf284101a76f1
-access(all) fun main(addr: Address): [UInt64] {
-  let acct = getAccount(addr)
-  var ids: [UInt64] = []
-  acct.storage.forEachPublic(fun (path: PublicPath, type: Type): Bool {
-    if let c = acct.capabilities.borrow<&JollyJokers.Collection>(path) {
-      for id in c.getIDs() { if !ids.contains(id) { ids.append(id) } }
-    }
-    return true
-  })
-  return ids
-}`,
-`import JollyJokers from 0x699bf284101a76f1
-import NonFungibleToken from 0x1d7e57aa55817448
-access(all) fun main(addr: Address): [UInt64] {
-  if let c = getAccount(addr).capabilities.borrow<&{NonFungibleToken.CollectionPublic}>(JollyJokers.CollectionPublicPath) {
-    return c.getIDs()
-  }
-  return []
-}`];
-async function walletJokers(addr){let last;
-  for(const code of SCRIPTS){try{
-    const r=await fetch(FLOW,{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({script:btoa(code),arguments:[btoa(JSON.stringify({type:"Address",value:addr}))]})});
-    const t=await r.json();if(!r.ok)throw new Error(t&&t.message||("HTTP "+r.status));
-    const v=JSON.parse(atob(t));return (v.value||[]).map(x=>Number(x.value)).filter(id=>id in pos).sort((a,b)=>a-b)}
-    catch(e){last=e}}
-  throw last}
-let MINE=null, OWN=null;
-const LABELS={"0x699bf284101a76f1":"Jolly Joker team"};   // known wallets get a name instead of an address
-const nameOf=a=>LABELS[a]||short(a);
-function ownerStats(){if(!OWN||!D)return;
-  $("count").innerHTML=`All ${D.ids.length.toLocaleString()} Jolly Jokers on one wall · <b style="color:var(--gold)">${OWN.unique.toLocaleString()} unique holders</b> found (${OWN.found.toLocaleString()} of ${OWN.total.toLocaleString()} Jokers located, ${OWN.asof})`;
-  showTop()}
-let TOPN=10;
-function rankOf(a){if(!OWN||!OWN.holders[a])return null;const n=OWN.holders[a];   // tied wallets share a rank
-  return 1+Object.values(OWN.holders).filter(x=>x>n).length}
-function showTop(){if(!OWN)return;const all=Object.entries(OWN.holders),me=($("wAddr").value||"").toLowerCase();
-  $("mTop").innerHTML=`<label style="display:block;font:800 12px Barlow;color:var(--muted);margin:12px 0 4px;text-transform:uppercase">🏆 Top holders (${all.length.toLocaleString()} wallets)</label>`+
-    all.slice(0,TOPN).map(([a,n])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0${a===me?";background:#f2c94c22;border-radius:6px":""}"><a href="#" data-w="${a}" style="color:#fff">${rankOf(a)}. ${nameOf(a)}</a><b style="color:var(--gold)">${n}</b></div>`).join("")+
-    (TOPN<all.length?`<button id="more" style="width:100%;margin-top:6px">Show more</button>`:"");
-  document.querySelectorAll("#mTop a").forEach(x=>x.onclick=e=>{e.preventDefault();showWallet(x.dataset.w)});
-  const m=$("more");if(m)m.onclick=()=>{TOPN+=50;showTop()}}
-async function showWallet(raw){let a=(raw||"").trim().toLowerCase();if(!a.startsWith("0x"))a="0x"+a;
-  if(!/^0x[0-9a-f]{16}$/.test(a)){$("mRes").innerHTML=`<span style="color:#e5484d">That doesn't look like a Flow address. It should be 0x followed by 16 letters/numbers.</span>`;return}
-  $("wAddr").value=a;$("mRes").textContent="🃏 Checking the blockchain…";
-  try{const ids=await walletJokers(a);toWall();
-    if(T)for(const id of ids)T.owners[id]=a;
-    MINE=new Set(ids);MATCH=ids.length?MINE:null;draw();
-    const q=new URLSearchParams(location.search);q.set("w",a);history.replaceState(null,"","?"+q.toString());
-    $("mRes").innerHTML=ids.length
-      ?`<b style="color:var(--gold)">${nameOf(a)} holds ${ids.length} Jolly Joker${ids.length>1?"s":""}</b>${rankOf(a)?`<div style="margin-top:2px">🏆 Ranked <b>#${rankOf(a)}</b> of ${Object.keys(OWN.holders).length.toLocaleString()} holders</div>`:""}<div class="sub">Lit up on the wall. Tap one to jump to it.</div>
-        <div class="ids">${ids.map(id=>`<button data-id="${id}">#${id}</button>`).join("")}</div>`
-      :`No Jolly Jokers found in ${short(a)}.`;
-    document.querySelectorAll("#mRes .ids button").forEach(b=>b.onclick=()=>find(Number(b.dataset.id)));
-    const rk=rankOf(a);if(rk&&rk>TOPN)TOPN=Math.ceil(rk/50)*50;showTop();
-    if(ids.length===1)find(ids[0]);else if(ids.length)fit()}
-  catch(e){$("mRes").innerHTML=`<span style="color:#e5484d">Couldn't read that wallet right now. Try again in a minute.</span><div class="sub">${String(e.message||e).slice(0,140)}</div>`}}
-$("mineBtn").onclick=e=>{e.stopPropagation();$("panel").classList.remove("on");$("mine").classList.toggle("on");if($("mine").classList.contains("on"))$("wAddr").focus()};
-$("wGo").onclick=()=>showWallet($("wAddr").value);
-$("wAddr").addEventListener("keydown",e=>{if(e.key==="Enter")showWallet($("wAddr").value)});
-$("wClear").onclick=()=>{MINE=null;$("mRes").textContent="";$("wAddr").value="";const q=new URLSearchParams(location.search);q.delete("w");
-  history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:""));applyF()};
+$("filt").onclick=e=>{e.stopPropagation();$("panel").classList.toggle("on")};
+$("clear").onclick=()=>{F={};document.querySelectorAll("#sels select").forEach(x=>x.value="");chips();applyF()};
 
 fetch("jj.json?t="+Date.now()).then(r=>r.json()).then(d=>{D=d;
   d.ids.forEach((id,n)=>pos[id]=[(n%d.cols)*d.tile,Math.floor(n/d.cols)*d.tile]);
@@ -250,12 +177,10 @@ fetch("jj.json?t="+Date.now()).then(r=>r.json()).then(d=>{D=d;
   IMG.onload=()=>{$("load").remove();size();
     const day=Math.floor(Date.now()/864e5),J=d.ids[(day*2654435761>>>0)%d.ids.length];
     $("jImg").src=full(J);$("jTxt").textContent="#"+J+" · tap to visit";$("jotd").hidden=false;$("jotd").onclick=()=>{toWall();find(J)};
-    const w=new URLSearchParams(location.search).get("w");if(w){fit();$("mine").classList.add("on");showWallet(w);return}
     const h=Number(location.hash.slice(1));if(h){fit();find(h);return}
     intro(J)};
   IMG.src="jj_wall.jpg?v="+d.built;
   fetch("jj_members.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(m=>{if(m){M=m;draw()}}).catch(()=>{});
-  fetch("jj_owners.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(o=>{if(o&&o.owners){OWN=o;ownerStats()}}).catch(()=>{});
   fetch("jj_traits.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(t=>{if(t&&t.traits){T=t;buildFilters()}}).catch(()=>{});
 }).catch(()=>{$("load").textContent="Couldn't load the wall. Try refreshing."});
 </script>
