@@ -85,6 +85,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
   <input id="wAddr" type="text" placeholder="0x1234abcd5678ef90" autocomplete="off" autocapitalize="none" spellcheck="false">
   <div style="display:flex;gap:6px"><button id="wGo" style="flex:1">Show my Jokers</button><button id="wClear">Clear</button></div>
   <div id="mRes"></div>
+  <div id="mTop"></div>
 </div>
 <div id="modal"><div class="box">
   <img id="mImg" alt="">
@@ -124,7 +125,7 @@ function hiRes(id){let im=HI.get(id);if(im)return im;
 function pump(){while(loading<12&&QUEUE.length){const[im,id]=QUEUE.shift();if(!HI.has(id))continue;loading++;
   im.onload=im.onerror=()=>{loading--;pump();clearTimeout(pump.t);pump.t=setTimeout(draw,60)};im.src=full(id)}}
 function short(a){return a.slice(0,6)+"…"+a.slice(-4)}
-function open(id){const tr=T&&T.traits[id],ow=T&&T.owners[id];
+function open(id){const tr=T&&T.traits[id],ow=(OWN&&OWN.owners[id])||(T&&T.owners[id]);
   $("mTraits").innerHTML=tr?Object.entries(tr).map(([k,v])=>`<span><b>${k}:</b> ${v}</span>`).join(""):"";
   $("mOwner").innerHTML=ow?`Held by <a href="https://www.flowscan.io/account/${ow}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${short(ow)}</a>`:"";
   CUR=id;const m=M&&M[id];
@@ -206,7 +207,13 @@ async function walletJokers(addr){let last;
     const v=JSON.parse(atob(t));return (v.value||[]).map(x=>Number(x.value)).filter(id=>id in pos).sort((a,b)=>a-b)}
     catch(e){last=e}}
   throw last}
-let MINE=null;
+let MINE=null, OWN=null;
+function ownerStats(){if(!OWN||!D)return;
+  $("count").innerHTML=`All ${D.ids.length.toLocaleString()} Jolly Jokers on one wall · <b style="color:var(--gold)">${OWN.unique.toLocaleString()} unique holders</b> found (${OWN.found.toLocaleString()} of ${OWN.total.toLocaleString()} Jokers located, ${OWN.asof})`;
+  const top=Object.entries(OWN.holders).slice(0,10);
+  $("mTop").innerHTML=`<label style="display:block;font:800 12px Barlow;color:var(--muted);margin:12px 0 4px;text-transform:uppercase">🏆 Top holders</label>`+
+    top.map(([a,n],i)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0"><a href="#" data-w="${a}" style="color:#fff">${i+1}. ${short(a)}</a><b style="color:var(--gold)">${n}</b></div>`).join("");
+  document.querySelectorAll("#mTop a").forEach(x=>x.onclick=e=>{e.preventDefault();showWallet(x.dataset.w)})}
 async function showWallet(raw){let a=(raw||"").trim().toLowerCase();if(!a.startsWith("0x"))a="0x"+a;
   if(!/^0x[0-9a-f]{16}$/.test(a)){$("mRes").innerHTML=`<span style="color:#e5484d">That doesn't look like a Flow address. It should be 0x followed by 16 letters/numbers.</span>`;return}
   $("wAddr").value=a;$("mRes").textContent="🃏 Checking the blockchain…";
@@ -239,6 +246,7 @@ fetch("jj.json?t="+Date.now()).then(r=>r.json()).then(d=>{D=d;
     intro(J)};
   IMG.src="jj_wall.jpg?v="+d.built;
   fetch("jj_members.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(m=>{if(m){M=m;draw()}}).catch(()=>{});
+  fetch("jj_owners.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(o=>{if(o&&o.owners){OWN=o;ownerStats()}}).catch(()=>{});
   fetch("jj_traits.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(t=>{if(t&&t.traits){T=t;buildFilters()}}).catch(()=>{});
 }).catch(()=>{$("load").textContent="Couldn't load the wall. Try refreshing."});
 </script>
