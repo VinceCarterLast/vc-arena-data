@@ -52,7 +52,7 @@ h1 b{color:var(--gold)}
 <script src="nav.js"></script>
 <main>
   <h1>Welcome to <b>VC City</b></h1>
-  <p class="lede">Every Vince Carter moment on Top Shot is a building. Legendaries live up in Legend Hills, the Archive towers fill downtown, and retired moments leave empty lots behind. Population: <b id="pop" style="color:var(--gold)">15,318</b>.</p>
+  <p class="lede">Every Vince Carter moment on Top Shot is a home. Legendaries live up in Legend Hills, Archive collectors share apartment towers downtown (100 apartments each), and retired moments leave empty lots and dark windows behind. Population: <b id="pop" style="color:var(--gold)">15,318</b>.</p>
   <div class="wrap" id="wrap">
     <canvas id="c"></canvas>
     <div class="ts top"></div><div class="ts bot"></div>
@@ -67,7 +67,7 @@ h1 b{color:var(--gold)}
     </div>
   </div>
   <div class="dist" id="dist"></div>
-  <p class="note">One building = one VC moment. Drag to move, pinch or scroll to zoom, two fingers (or right-drag) to turn. Tap any building to see who lives there. Grey lots are retired (burned) moments. Data from the VC15 Tracker owner scan. Fan-made, not affiliated with NBA Top Shot or Dapper Labs.</p>
+  <p class="note">One home = one VC moment. Archive moments are apartments: 100 per building, lit windows are lived in, gold windows are locked. Drag to move, pinch or scroll to zoom, two fingers (or right-drag) to turn. Tap any building to see who lives there. Grey lots and dark windows are retired (traded in) moments. Data from the VC15 Tracker owner scan. Fan-made, not affiliated with NBA Top Shot or Dapper Labs.</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -100,6 +100,12 @@ function layout(d){const[x,y,w,h]=d.r,n=d.minted,B=d.style==="tower"?10:d.style=
   for(let i=0;i<n;i++){const c=i%cols,r=Math.floor(i/cols),rr=best.rows-1-r;pos.push([ox+(c+Math.floor(c/B)*g+.5)*cell,oy+(rr+Math.floor(rr/B)*g+.5)*cell])}
   d.pos=pos;d.cell=cell}
 D.forEach(layout);
+// Archive Downtown: apartment buildings, 100 apartments each (10 floors x 10 windows on the two street-facing sides)
+const APT={per:100,floors:10,side:5,fh:6.2};
+{const d=IDX.archive,[x,y,w,h]=d.r,nb=Math.ceil(d.minted/APT.per),cols=10,rows=Math.ceil(nb/cols),cw=w/cols,ch=h/rows;
+  d.apts=[];for(let b=0;b<nb;b++){const c=b%cols,r=Math.floor(b/cols),rr=rows-1-r;   // building #1 nearest the viewer
+    d.apts.push({b,cx:x+(c+.5)*cw,cy:y+(rr+.5)*ch,w:Math.min(cw,ch)*.62})}}
+const aptOf=i=>{const u=i%APT.per;return{b:Math.floor(i/APT.per),floor:Math.floor(u/(APT.side*2))+1,slot:u%(APT.side*2)}};
 const X=x=>x-800,Z=y=>y-500;                       // 2D map -> 3D ground
 const rnd=(k,i)=>{let h=2166136261;for(const c of k+":"+i){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return((h>>>0)%10000)/10000};
 
@@ -159,12 +165,14 @@ function inst(geo,n){const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMa
 const roofGeo=new THREE.ConeGeometry(.75,.55,4,1);roofGeo.rotateY(Math.PI/4);
 const unit=new THREE.BoxGeometry(1,1,1);unit.translate(0,.5,0);
 let B=null;      // built meshes, rebuilt when owner data arrives
+// apartment windows: lit = someone lives there, gold = locked, dark = retired, grey-blue = still in a pack
+const winColor=fl=>fl&2?"#2d2f36":fl&4?"#8796a8":fl&1?"#ffd23f":"#fff3c4";
 function flagsOf(d){const o=OWN&&OWN.sets[d.k];return o?o.f:null}
 function build(){
   if(B)for(const m of B.all){scene.remove(m);m.dispose&&m.dispose()}
   const o3=new THREE.Object3D(),c=new THREE.Color();
   const groups={tower:[],town:[],house:[],estate:[],lot:[]};
-  for(const d of D){const f=flagsOf(d);
+  for(const d of D){const f=flagsOf(d);if(d.apts)continue;
     for(let i=0;i<d.minted;i++){const fl=f?(f[i]||0):(i>=d.minted-d.fb?2:0);(fl&2?groups.lot:groups[d.style]).push([d,i,fl])}}
   const bodies=inst(unit,groups.tower.length+groups.town.length+groups.house.length+groups.estate.length);
   const roofs=inst(roofGeo,groups.house.length+groups.estate.length);
@@ -183,8 +191,20 @@ function build(){
     if(st==="house"||st==="estate"){put(roofs,ri,x,y+h+s*.18*(st==="estate"?1.2:1),z,w*(st==="estate"?1.05:1),s*(st==="estate"?.7:.62),w*.9,d.col);pk.ri=ri;pk.rc=d.col;ri++}
     else{const cc=["#7d756a","#8f8a80","#6e6a62","#a39d92"][Math.floor(r*40)%4];put(caps,ci,x,y+h,z,w*1.04,s*.12,w*1.04,cc);pk.ci=ci;pk.cc=cc;ci++}}
   groups.lot.forEach(([d,i],j)=>{const[px,py]=d.pos[i];put(lots,j,X(px),d.lift+1.6,Z(py),d.cell*.8,.25,d.cell*.8,"#9b9b98");lotPick.push({k:d.k,i,base:"#9b9b98"})});
-  for(const m of [bodies,roofs,caps,lots]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
-  B={bodies,roofs,caps,lots,pick,lotPick,all:[bodies,roofs,caps,lots]};
+  // ---- Archive apartment buildings ----
+  const A=IDX.archive,af=flagsOf(A),nb=A.apts.length,H=APT.floors*APT.fh+5;
+  const towers=inst(unit,nb),tops=inst(unit,nb),wins=inst(unit,A.minted);wins.castShadow=false;
+  const aptPick=[],winPick=[];
+  A.apts.forEach(ap=>{const r=rnd("apt",ap.b),col=PAL.tower[Math.floor(r*PAL.tower.length)],x=X(ap.cx),z=Z(ap.cy),y=A.lift+1.6;
+    put(towers,ap.b,x,y,z,ap.w,H,ap.w,col);put(tops,ap.b,x,y+H,z,ap.w*1.06,1.4,ap.w*1.06,"#7d756a");aptPick.push({b:ap.b,base:col})});
+  for(let i=0;i<A.minted;i++){const fl=af?(af[i]||0):(i>=A.minted-A.fb?2:0),{b,floor,slot}=aptOf(i),ap=A.apts[b];
+    const x=X(ap.cx),z=Z(ap.cy),y=A.lift+1.6+3+(floor-1)*APT.fh+APT.fh*.25,half=ap.w/2,step=ap.w/APT.side,ww=step*.62,wh=APT.fh*.55;
+    const col=winColor(fl);
+    if(slot<APT.side)put(wins,i,x-half+(slot+.5)*step,y,z+half+.15,ww,wh,.3,col);                 // street side (front)
+    else put(wins,i,x+half+.15,y,z+half-(slot-APT.side+.5)*step,.3,wh,ww,col);                      // avenue side
+    winPick.push({k:"archive",i,base:col})}
+  for(const m of [bodies,roofs,caps,lots,towers,tops,wins]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+  B={bodies,roofs,caps,lots,towers,tops,wins,pick,lotPick,aptPick,winPick,all:[bodies,roofs,caps,lots,towers,tops,wins]};
   if(HL)highlight(HL)}
 
 // ---- extras: trees, the plaza with big letters, the arena, cars, district signs ----
@@ -254,24 +274,35 @@ const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
 cv.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY];spin=false;$("spin").classList.remove("on")});
 cv.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||!B)return;
   const b=cv.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mv,cam);
-  const hit=ray.intersectObjects([B.bodies,B.lots],false)[0];const box=$("info");
+  const hit=ray.intersectObjects([B.bodies,B.lots,B.wins,B.towers],false)[0];const box=$("info");
   if(!hit){box.style.display="none";return}
-  const p=(hit.object===B.bodies?B.pick:B.lotPick)[hit.instanceId];if(!p)return;
+  if(hit.object===B.towers){const ap=IDX.archive.apts[hit.instanceId];showBuilding(ap);return}
+  const p=(hit.object===B.bodies?B.pick:hit.object===B.wins?B.winPick:B.lotPick)[hit.instanceId];if(!p)return;
   const d=IDX[p.k],o=OWN&&OWN.sets[d.k],fl=o?(o.f[p.i]||0):0,oi=o?o.o[p.i]:-1;
   const who=fl&2?"Retired (empty lot)":fl&4?"Still in a sealed pack 📦":oi!=null&&oi>=0&&OWN.names[oi]?OWN.names[oi]:"—";
-  box.innerHTML=`<b>${d.name} · #${p.i+1}</b><small>${d.sub} · ${d.tier}</small><div style="margin-top:6px">${fl&2?"🪦":"🏠"} ${esc(who)}${fl&1&&!(fl&2)?" · 🔒 locked":""}</div>`;
+  const ad=d.apts?aptOf(p.i):null;
+  box.innerHTML=`<b>${d.name} · #${p.i+1}</b><small>${ad?`Building ${ad.b+1} · Floor ${ad.floor} · Apt ${ad.floor}${String.fromCharCode(65+ad.slot)} · `:""}${d.sub} · ${d.tier}</small><div style="margin-top:6px">${fl&2?"🪦":"🏠"} ${esc(who)}${fl&1&&!(fl&2)?" · 🔒 locked":""}</div>`;
   box.style.display="block";
-  if(cam.zoom<3){const[px,py]=d.pos[p.i];flyTo(X(px),d.lift,Z(py),4)}});
+  if(cam.zoom<3){if(ad){const ap=d.apts[ad.b];flyTo(X(ap.cx),d.lift+30,Z(ap.cy),4)}else{const[px,py]=d.pos[p.i];flyTo(X(px),d.lift,Z(py),4)}}});
+// a whole apartment building: who lives there
+function showBuilding(ap){const d=IDX.archive,o=OWN&&OWN.sets.archive,s0=ap.b*APT.per,s1=Math.min(d.minted,s0+APT.per);let home=0,locked=0,gone=0;const who={};
+  for(let i=s0;i<s1;i++){const fl=o?(o.f[i]||0):0;if(fl&2){gone++;continue}home++;if(fl&1)locked++;const oi=o?o.o[i]:-1;if(oi>=0&&OWN.names[oi])who[OWN.names[oi]]=(who[OWN.names[oi]]||0)+1}
+  const top=Object.entries(who).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $("info").innerHTML=`<b>🏢 Archive Building ${ap.b+1}</b><small>Serials #${s0+1}–#${s1} · ${home} apartments lived in${locked?` · 🔒 ${locked} locked`:""}${gone?` · ${gone} retired`:""}</small>`+
+    (top.length?`<div style="margin-top:6px">${Object.keys(who).length} residents. Biggest: ${top.map(([n,c])=>`${esc(n)} (${c})`).join(", ")}</div>`:"");
+  $("info").style.display="block";if(cam.zoom<3)flyTo(X(ap.cx),d.lift+30,Z(ap.cy),4)}
 
 // ---- find a collector: their buildings turn gold ----
 let HL=null;
 function paint(p,i,body,top){B.bodies.setColorAt(i,body);if(p.ri!=null)B.roofs.setColorAt(p.ri,top);if(p.ci!=null)B.caps.setColorAt(p.ci,top)}
-function dirtyCols(){for(const m of [B.bodies,B.roofs,B.caps])if(m.instanceColor)m.instanceColor.needsUpdate=true}
-function clearHL(){if(!B)return;HL=null;const c=new THREE.Color(),t=new THREE.Color();B.pick.forEach((p,i)=>paint(p,i,c.set(p.base),t.set(p.rc||p.cc||p.base)));dirtyCols();$("found").style.display="none"}
+function dirtyCols(){for(const m of [B.bodies,B.roofs,B.caps,B.wins])if(m.instanceColor)m.instanceColor.needsUpdate=true}
+function clearHL(){if(!B)return;HL=null;const c=new THREE.Color(),t=new THREE.Color();B.pick.forEach((p,i)=>paint(p,i,c.set(p.base),t.set(p.rc||p.cc||p.base)));B.winPick.forEach((p,i)=>B.wins.setColorAt(i,c.set(p.base)));dirtyCols();$("found").style.display="none"}
 function highlight(name){if(!OWN||!B)return;const n=name.toLowerCase(),oi=OWN.names.findIndex(x=>String(x).toLowerCase()===n);
   clearHL();if(oi<0){$("found").textContent="No collector by that name";$("found").style.display="block";return}
   HL=name;let cnt=0,sx=0,sz=0,sy=0;const gold=new THREE.Color("#ffc400"),goldTop=new THREE.Color("#ff8a00"),dim=new THREE.Color("#d4d2cc");
   B.pick.forEach((p,i)=>{const o=OWN.sets[p.k];if(!(o&&o.o[p.i]===oi&&!((o.f[p.i]||0)&2))){paint(p,i,dim,dim);return}paint(p,i,gold,goldTop);cnt++;const d=IDX[p.k],[px,py]=d.pos[p.i];sx+=X(px);sz+=Z(py);sy+=d.lift});
+  const wo=OWN.sets.archive,dark=new THREE.Color("#55575e");
+  B.winPick.forEach((p,i)=>{if(wo&&wo.o[p.i]===oi&&!((wo.f[p.i]||0)&2)){B.wins.setColorAt(i,goldTop);cnt++;const ap=IDX.archive.apts[aptOf(p.i).b];sx+=X(ap.cx);sz+=Z(ap.cy);sy+=IDX.archive.lift}else B.wins.setColorAt(i,dark)});
   dirtyCols();
   $("found").textContent=cnt?`✨ ${OWN.names[oi]} owns ${fmt(cnt)} home${cnt>1?"s":""} (in gold) · tap ⟲ to clear`:`${OWN.names[oi]} has no homes right now`;$("found").style.display="block";
   if(cnt)flyTo(sx/cnt,sy/cnt,sz/cnt,cnt===1?5:1.6)}
