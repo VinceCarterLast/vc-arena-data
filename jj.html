@@ -19,6 +19,7 @@
 :root{--bg:#0b0c12;--card:#151826;--line:#262b3d;--gold:#f2c94c;--purple:#8b5cf6;--green:#3ee07f;--muted:#9aa0b4}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:#fff;font:500 15px Barlow,system-ui,sans-serif;overflow:hidden}
+.home{font:900 16px "Barlow Condensed",Barlow,system-ui,sans-serif;color:#f1ede4;text-decoration:none;background:#1b2032;border:1px solid #2a3045;border-radius:9px;padding:7px 11px;white-space:nowrap}.home b{color:#f2c94c}.home:hover{background:#262c44}
 header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;
   background:linear-gradient(#0b0c12 70%,transparent)}
 h1{margin:0;font:400 34px Bangers,sans-serif;letter-spacing:1px;line-height:1}
@@ -68,6 +69,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
 <div id="cube3d" style="position:fixed;inset:0;display:none;touch-action:none;cursor:grab"></div>
 <div id="load">🃏 Shuffling 5,000 Jokers…</div>
 <header>
+  <a class="home" href="./" title="Back to VC15 Tracker">← VC15 <b>TRACKER</b></a>
   <div><h1><span>JOLLY</span> <i>JOKER</i> WALL</h1><div class="sub" id="count">Every Jolly Joker on one wall. Drag to move, scroll or pinch to zoom.</div></div>
   <div class="tools">
     <input id="q" type="number" inputmode="numeric" placeholder="Joker #">
