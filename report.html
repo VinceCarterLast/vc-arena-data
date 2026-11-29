@@ -100,12 +100,12 @@ fetch("report.json?t="+Date.now()).then(r=>r.json()).then(d=>{R=d;const low={};f
 $("f").onsubmit=e=>{e.preventDefault();const v=$("u").value.trim();if(v.toLowerCase()==="billionaire"){openBill();return}show(v)};
 function show(name){if(!R)return;const key=R.low[name.toLowerCase().replace(/^@/,"")];
   if(!key){$("out").innerHTML=`<div class="miss">No VC activity found for <b>${esc(name)}</b> this year.<br>Check the spelling, or grab your first VC Moment and start your report card 🏀</div>`;return}
-  const x=R.users[key];last=key;if(x.bp&&!Array.isArray(x.bp))x.bp=[x.bp];if(x.bp)x.bp=x.bp.filter(m=>m&&m.n).sort((a,b)=>(b.p||0)-(a.p||0)||a.s-b.s);/* highest price first; ties go to the lower serial */const pulled=pullsFor(key,x);history.replaceState(null,"","?u="+encodeURIComponent(key));
+  const x=R.users[key];last=key;if(x.bp&&!Array.isArray(x.bp))x.bp=[x.bp];if(x.bp)x.bp=x.bp.filter(m=>m&&m.n).sort((a,b)=>(b.p||0)-(a.p||0)||a.s-b.s);/* highest price first; ties go to the lower serial */const pulled=x.pu!=null?x.pu:pullsFor(key,x);history.replaceState(null,"","?u="+encodeURIComponent(key));
   $("out").innerHTML=`<div class="card"><div class="top"><div><small>${R.year} report card</small><b>${esc(key)}</b></div>
     <div class="grade${x.g==="F"?" ng":x.g.length>2?" long":""}">${x.g==="F"?"I":x.g}</div></div>
     <div class="note">${NOTES[x.g]}</div>
     <table>
-      <tr><td>Started the year with</td><td>${x.st-pulled}</td></tr>
+      <tr><td>Started the year with</td><td>${x.pu!=null?x.st:x.st-pulled}</td></tr>
       <tr><td>VC bought 🛒</td><td>${x.b} · ${usd(x.sp)}</td></tr>
       ${x.bp&&x.bp.length?`<tr class="best"><td>Best pickup of ${R.year} ⭐</td><td>${esc(x.bp[0].n)} #${x.bp[0].s}${x.bp[0].m?"/"+x.bp[0].m:""} · ${usd(x.bp[0].p)}</td></tr>`:""}
       ${pulled?`<tr><td>VC pulled from packs 📦</td><td>${pulled}</td></tr>`:""}
