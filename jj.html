@@ -19,10 +19,6 @@
 :root{--bg:#0b0c12;--card:#151826;--line:#262b3d;--gold:#f2c94c;--purple:#8b5cf6;--green:#3ee07f;--muted:#9aa0b4}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:#fff;font:500 15px Barlow,system-ui,sans-serif;overflow:hidden}
-#claim{margin-top:6px;max-width:420px}#claim .cb{position:relative;height:22px;background:#1b2032;border:1px solid #2a3045;border-radius:11px;overflow:hidden}
-#claim .cb i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8b5cf6,#f2c94c);border-radius:11px;transition:width 1s}
-#claim .cb span{position:relative;display:block;text-align:center;font:800 12px/22px Barlow;color:#fff;text-shadow:0 1px 2px #000}
-#claim small{display:block;margin-top:3px;font:600 11px Barlow;color:var(--muted)}
 .home{font:900 16px "Barlow Condensed",Barlow,system-ui,sans-serif;color:#f1ede4;text-decoration:none;background:#1b2032;border:1px solid #2a3045;border-radius:9px;padding:7px 11px;white-space:nowrap}.home b{color:#f2c94c}.home:hover{background:#262c44}
 header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;
   background:linear-gradient(#0b0c12 70%,transparent)}
@@ -55,6 +51,15 @@ button:hover{border-color:var(--purple)}
 #panel select:hover{background:#2a2e40}
 #panel .chips span{display:inline-block;margin:5px 0 0 4px;background:#2a2e40;border-radius:6px;padding:3px 8px;font:700 11px Barlow;color:#fff}
 #panel .chips b{cursor:pointer;color:#aab;margin-left:4px}
+#claimCard{position:fixed;right:14px;bottom:34px;z-index:6;display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid #8b5cf6;border-radius:14px;padding:8px 14px 8px 8px;cursor:pointer;box-shadow:0 0 18px #8b5cf655;font-family:Barlow}
+#claimCard:hover{border-color:#f2c94c}#claimCard.on{border-color:#f2c94c;box-shadow:0 0 22px #f2c94c88}
+#claimCard b{display:block;font:900 20px Barlow;color:#fff;line-height:1}#claimCard b span{font-size:13px;color:var(--muted)}
+#claimCard small{display:block;font:600 11px Barlow;color:var(--muted)}#claimCard em{display:block;font:800 12px Barlow;color:#f2c94c;font-style:normal;margin-top:2px}
+#claimCard .ng{font-size:10px;opacity:.8}
+#goalBanner{position:fixed;left:50%;top:130px;transform:translateX(-50%);z-index:60;background:linear-gradient(90deg,#8b5cf6,#f2c94c);color:#111;padding:14px 22px;border-radius:16px;font:800 20px Barlow;text-align:center;box-shadow:0 10px 40px #000a;cursor:pointer;transition:opacity .8s}
+#goalBanner small{display:block;font:700 13px Barlow;margin-top:3px}#goalBanner.out{opacity:0}
+#confetti{position:fixed;inset:0;z-index:59;pointer-events:none}
+@media (max-width:700px){#claimCard{bottom:96px}#claimCard .ng{display:none}}
 #jotd{position:fixed;left:14px;bottom:34px;z-index:6;display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--gold);
   border-radius:14px;padding:6px 12px 6px 6px;cursor:pointer;box-shadow:0 6px 20px #0008}
 #jotd img{width:46px;height:46px;border-radius:9px}
@@ -74,7 +79,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
 <div id="load">🃏 Shuffling 5,000 Jokers…</div>
 <header>
   <a class="home" href="./" title="Back to VC15 Tracker">← VC15 <b>TRACKER</b></a>
-  <div><h1><span>JOLLY</span> <i>JOKER</i> WALL</h1><div class="sub" id="count">Every Jolly Joker on one wall. Drag to move, scroll or pinch to zoom.</div><div id="claim" hidden></div></div>
+  <div><h1><span>JOLLY</span> <i>JOKER</i> WALL</h1><div class="sub" id="count">Every Jolly Joker on one wall. Drag to move, scroll or pinch to zoom.</div></div>
   <div class="tools">
     <input id="q" type="number" inputmode="numeric" placeholder="Joker #">
     <button id="go">Find</button>
@@ -105,6 +110,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
   <button id="copy" style="margin-top:10px">🔗 Copy link to this Joker</button>
   <p class="sub" style="margin:8px 0 0">Tap outside to close</p>
 </div></div>
+<div id="claimCard" hidden title="Jokers whose holders linked their X"></div>
 <footer>Built for the Jolly Joker Sports Society community by @VC15Tracker · ⭐ = holders who shared their X · We'll never DM you first or ask you to connect a wallet.</footer>
 <script>
 "use strict";
@@ -122,6 +128,9 @@ function draw(){if(!D)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#0
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const id=D.ids[r*D.cols+c];if(id==null)continue;
       const im=hiRes(id);if(im&&im.complete&&im.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(im,ox+c*t,oy+r*t,t,t)}}}
   if(M){ctx.lineWidth=Math.max(1.5,t*.05);ctx.strokeStyle="#f2c94c";for(const id of Object.keys(M)){const p=pos[id];if(p)ctx.strokeRect(ox+p[0]*s,oy+p[1]*s,t,t)}}
+  if(CLAIM&&M){ctx.fillStyle="rgba(8,9,14,.8)";for(const id of D.ids)if(!M[id]){const[x,y]=pos[id];ctx.fillRect(ox+x*s,oy+y*s,t+.5,t+.5)}
+    ctx.save();ctx.shadowColor="#f2c94c";ctx.shadowBlur=Math.max(8,t*.5);ctx.lineWidth=Math.max(2,t*.07);ctx.strokeStyle="#f2c94c";
+    for(const id of Object.keys(M)){const p=pos[id];if(p)ctx.strokeRect(ox+p[0]*s,oy+p[1]*s,t,t)}ctx.restore()}
   if(MATCH){ctx.fillStyle="rgba(8,9,14,.82)";const t=D.tile*s;for(const id of D.ids)if(!MATCH.has(id)){const[x,y]=pos[id];ctx.fillRect(ox+x*s,oy+y*s,t+.5,t+.5)}}
   if(hi!=null&&pos[hi]){const[x,y]=pos[hi],t=D.tile*s;ctx.lineWidth=Math.max(2,t*.06);ctx.strokeStyle="#f2c94c";ctx.strokeRect(ox+x*s,oy+y*s,t,t)}}
 function at(cx,cy){const x=(cx-ox)/s,y=(cy-oy)/s;if(x<0||y<0||x>=W||y>=H)return null;const n=Math.floor(y/D.tile)*D.cols+Math.floor(x/D.tile);return D.ids[n]??null}
@@ -133,9 +142,30 @@ function hiRes(id){let im=HI.get(id);if(im)return im;
   im=new Image();HI.set(id,im);QUEUE.push([im,id]);pump();return im}
 function pump(){while(loading<12&&QUEUE.length){const[im,id]=QUEUE.shift();if(!HI.has(id))continue;loading++;
   im.onload=im.onerror=()=>{loading--;pump();clearTimeout(pump.t);pump.t=setTimeout(draw,60)};im.src=full(id)}}
+let CLAIM=false;
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("#claimCard");if(!c)return;e.stopPropagation();CLAIM=!CLAIM;c.classList.toggle("on",CLAIM);claimBar();draw()},true);
 function claimBar(){if(!M)return;const n=Object.keys(M).length,h=new Set(Object.values(M).map(v=>v.x)).size,p=n/5000*100;
-  const goals=[1,5,10,25,50,100],next=goals.find(g=>g>p)||100;
-  $("claim").hidden=false;$("claim").innerHTML=`<div class="cb"><i style="width:${Math.max(1.5,p/next*100)}%"></i><span>🃏 ${n.toLocaleString()} Jokers claimed by ${h} holder${h>1?"s":""} · ${p.toFixed(1)}%</span></div><small>Next goal: ${next}% (${Math.ceil(next*50).toLocaleString()} Jokers) · DM @VC15Tracker to claim yours</small>`}
+  const C=2*Math.PI*24,goals=[1,5,10,25,50,75,100],next=goals.find(g=>g>p)||100;
+  $("claimCard").hidden=false;
+  $("claimCard").innerHTML=`<svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="#2a3045" stroke-width="6"/>
+    <circle cx="29" cy="29" r="24" fill="none" stroke="url(#cg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,p/next))}" transform="rotate(-90 29 29)" style="transition:stroke-dashoffset 1.5s"/>
+    <defs><linearGradient id="cg"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f2c94c"/></linearGradient></defs>
+    <text x="29" y="33" text-anchor="middle" font-family="Barlow" font-weight="900" font-size="12" fill="#fff">${p<10?p.toFixed(1):Math.round(p)}%</text></svg>
+    <div><b>${n.toLocaleString()} <span>/ 5,000</span></b><small>Jokers claimed by ${h} holder${h>1?"s":""}</small>
+    <em>${CLAIM?"Tap to show all Jokers":"⭐ Tap to light them up"}</em><small class="ng">Next goal: ${next}% · DM @VC15Tracker</small></div>`;
+  milestone(p)}
+function milestone(p){const goals=[1,5,10,25,50,75,100];const hit=goals.filter(g=>p>=g).pop();if(!hit)return;
+  let seen=0;try{seen=+localStorage.getItem("jjGoal")||0}catch(e){}
+  if(hit<=seen||milestone.done)return;milestone.done=1;
+  (function wait(){if(document.readyState!=="complete"||!D||!IMG.complete){setTimeout(wait,300);return}
+    setTimeout(()=>{try{localStorage.setItem("jjGoal",hit)}catch(e){}celebrate(hit)},1500)})()}
+function celebrate(g){const b=document.createElement("div");b.id="goalBanner";b.innerHTML=`🎉 <b>${g}%</b> of the Jolly Jokers have been claimed!<small>Thanks for building the Jolly Joker network. Claim yours: DM @VC15Tracker</small>`;
+  document.body.appendChild(b);b.onclick=e=>{if(e.isTrusted)b.remove()};setTimeout(()=>b.classList.add("out"),6000);setTimeout(()=>b.remove(),6800);
+  const c=document.createElement("canvas");c.id="confetti";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);const x=c.getContext("2d");
+  const cols=["#f2c94c","#8b5cf6","#3ee07f","#e5484d","#4ea8de","#fff"],P=Array.from({length:180},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,
+    vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,w:6+Math.random()*6,c:cols[Math.random()*cols.length|0]}));
+  let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);for(const q of P){q.x+=q.vx;q.y+=q.vy;q.vy+=.04;q.r+=q.vr;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.w/2,-q.w/4,q.w,q.w/2);x.restore()}
+    if(++f<260)requestAnimationFrame(tick);else c.remove()})()}
 function short(a){return a.slice(0,6)+"…"+a.slice(-4)}
 function open(id){const tr=T&&T.traits[id],ow=(OWN&&OWN.owners[id])||(T&&T.owners[id]);
   $("mTraits").innerHTML=tr?Object.entries(tr).map(([k,v])=>`<span><b>${k}:</b> ${v}</span>`).join(""):"";
