@@ -19,6 +19,10 @@
 :root{--bg:#0b0c12;--card:#151826;--line:#262b3d;--gold:#f2c94c;--purple:#8b5cf6;--green:#3ee07f;--muted:#9aa0b4}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:#fff;font:500 15px Barlow,system-ui,sans-serif;overflow:hidden}
+#claim{margin-top:6px;max-width:420px}#claim .cb{position:relative;height:22px;background:#1b2032;border:1px solid #2a3045;border-radius:11px;overflow:hidden}
+#claim .cb i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8b5cf6,#f2c94c);border-radius:11px;transition:width 1s}
+#claim .cb span{position:relative;display:block;text-align:center;font:800 12px/22px Barlow;color:#fff;text-shadow:0 1px 2px #000}
+#claim small{display:block;margin-top:3px;font:600 11px Barlow;color:var(--muted)}
 .home{font:900 16px "Barlow Condensed",Barlow,system-ui,sans-serif;color:#f1ede4;text-decoration:none;background:#1b2032;border:1px solid #2a3045;border-radius:9px;padding:7px 11px;white-space:nowrap}.home b{color:#f2c94c}.home:hover{background:#262c44}
 header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;
   background:linear-gradient(#0b0c12 70%,transparent)}
@@ -70,7 +74,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
 <div id="load">🃏 Shuffling 5,000 Jokers…</div>
 <header>
   <a class="home" href="./" title="Back to VC15 Tracker">← VC15 <b>TRACKER</b></a>
-  <div><h1><span>JOLLY</span> <i>JOKER</i> WALL</h1><div class="sub" id="count">Every Jolly Joker on one wall. Drag to move, scroll or pinch to zoom.</div></div>
+  <div><h1><span>JOLLY</span> <i>JOKER</i> WALL</h1><div class="sub" id="count">Every Jolly Joker on one wall. Drag to move, scroll or pinch to zoom.</div><div id="claim" hidden></div></div>
   <div class="tools">
     <input id="q" type="number" inputmode="numeric" placeholder="Joker #">
     <button id="go">Find</button>
@@ -129,12 +133,15 @@ function hiRes(id){let im=HI.get(id);if(im)return im;
   im=new Image();HI.set(id,im);QUEUE.push([im,id]);pump();return im}
 function pump(){while(loading<12&&QUEUE.length){const[im,id]=QUEUE.shift();if(!HI.has(id))continue;loading++;
   im.onload=im.onerror=()=>{loading--;pump();clearTimeout(pump.t);pump.t=setTimeout(draw,60)};im.src=full(id)}}
+function claimBar(){if(!M)return;const n=Object.keys(M).length,h=new Set(Object.values(M).map(v=>v.x)).size,p=n/5000*100;
+  const goals=[1,5,10,25,50,100],next=goals.find(g=>g>p)||100;
+  $("claim").hidden=false;$("claim").innerHTML=`<div class="cb"><i style="width:${Math.max(1.5,p/next*100)}%"></i><span>🃏 ${n.toLocaleString()} Jokers claimed by ${h} holder${h>1?"s":""} · ${p.toFixed(1)}%</span></div><small>Next goal: ${next}% (${Math.ceil(next*50).toLocaleString()} Jokers) · DM @VC15Tracker to claim yours</small>`}
 function short(a){return a.slice(0,6)+"…"+a.slice(-4)}
 function open(id){const tr=T&&T.traits[id],ow=(OWN&&OWN.owners[id])||(T&&T.owners[id]);
   $("mTraits").innerHTML=tr?Object.entries(tr).map(([k,v])=>`<span><b>${k}:</b> ${v}</span>`).join(""):"";
   $("mOwner").innerHTML=ow?`Held by <a href="https://www.flowscan.io/account/${ow}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${typeof nameOf==="function"?nameOf(ow):short(ow)}</a>`:"";
   CUR=id;const m=M&&M[id];
-  $("mX").innerHTML=m&&m.x?`⭐ <a href="https://x.com/${m.x}" target="_blank" rel="noopener" onclick="event.stopPropagation()">@${m.x}</a> on X`
+  $("mX").innerHTML=m&&m.x?`⭐ <a href="https://x.com/${m.x}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${m.n?m.n.replace(/</g,"&lt;"):"@"+m.x}</a> on X`
     :`<span class="sub">Own this Joker? DM <a href="https://x.com/VC15Tracker" target="_blank" rel="noopener" onclick="event.stopPropagation()">@VC15Tracker</a> on X to add your X handle here.</span>`;
   $("copy").textContent="🔗 Copy link to this Joker";
   $("mImg").src=full(id);$("mTitle").textContent="Jolly Joker #"+id;history.replaceState(null,"","#"+id);$("modal").classList.add("on")}
@@ -220,8 +227,8 @@ async function walletJokers(addr){let last;
   throw last}
 let MINE=null, OWN=null;
 const LABELS={"0x699bf284101a76f1":"Jolly Joker team"};   // known wallets get a name instead of an address
-function xOf(a){if(typeof M==="undefined"||!M||!OWN)return null;for(const id in M){const o=(OWN.owners[id]||"").toLowerCase();if(o===a&&M[id].x)return M[id].x}return null}
-const nameOf=a=>LABELS[a]||(xOf(a)?"⭐ @"+xOf(a):short(a));
+function xOf(a){if(typeof M==="undefined"||!M||!OWN)return null;for(const id in M){const o=(OWN.owners[id]||"").toLowerCase();if(o===a&&M[id].x)return M[id].n||"@"+M[id].x}return null}
+const nameOf=a=>LABELS[a]||(xOf(a)?"⭐ "+xOf(a):short(a));
 function ownerStats(){if(!OWN||!D)return;
   $("count").innerHTML=`All ${D.ids.length.toLocaleString()} Jolly Jokers on one wall · <b style="color:var(--gold)">${OWN.unique.toLocaleString()} unique holders</b> found (${OWN.found.toLocaleString()} of ${OWN.total.toLocaleString()} Jokers located, ${OWN.asof})`;
   showTop()}
@@ -266,7 +273,7 @@ fetch("jj.json?t="+Date.now()).then(r=>r.json()).then(d=>{D=d;
     const h=Number(location.hash.slice(1));if(h){fit();find(h);return}
     intro(J)};
   IMG.src="jj_wall.jpg?v="+d.built;
-  fetch("jj_members.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(m=>{if(m){M=m;draw()}}).catch(()=>{});
+  fetch("jj_members.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(m=>{if(m){M=m;draw();claimBar()}}).catch(()=>{});
   fetch("jj_owners.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(o=>{if(o&&o.owners){OWN=o;ownerStats()}}).catch(()=>{});
   fetch("jj_traits.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(t=>{if(t&&t.traits){T=t;buildFilters()}}).catch(()=>{});
 }).catch(()=>{$("load").textContent="Couldn't load the wall. Try refreshing."});
