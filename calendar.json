@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-23",
+ "updated": "2026-11-30",
  "events": [
   {
    "date": "1977-01-26",
@@ -793,11 +793,54 @@
    "repeat": false
   },
   {
+   "date": "2026-11-30",
+   "kind": "wheel",
+   "title": "The Wheel: Threes Made",
+   "repeat": false,
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
+   "date": "2026-12-01",
+   "kind": "wheel",
+   "title": "The Wheel: Points + Rebounds + Assists",
+   "repeat": false,
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
+   "date": "2026-12-02",
+   "kind": "wheel",
+   "title": "The Wheel: Points",
+   "repeat": false,
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
+   "date": "2026-12-03",
+   "kind": "wheel",
+   "title": "The Wheel: Blocks",
+   "repeat": false,
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
    "date": "2026-12-04",
    "kind": "nba",
    "title": "NBA Cup quarterfinals",
    "detail": "Played at home arenas.",
    "end": "2026-12-05"
+  },
+  {
+   "date": "2026-12-04",
+   "kind": "wheel",
+   "title": "The Wheel: Assists",
+   "repeat": false,
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
+   "date": "2026-12-05",
+   "kind": "wheel",
+   "title": "The Wheel: Plus-Minus (weekend)",
+   "repeat": false,
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader. Sat + Sun combined.",
+   "end": "2026-12-06"
   },
   {
    "date": "2026-12-06",
