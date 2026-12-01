@@ -1,13 +1,6 @@
 {
- "updated": "2026-11-30",
+ "updated": "2026-12-01",
  "events": [
-  {
-   "date": "1977-01-26",
-   "kind": "vc",
-   "title": "Vince Carter's birthday",
-   "detail": "Born in Daytona Beach, Florida.",
-   "repeat": true
-  },
   {
    "date": "1998-06-24",
    "kind": "vc",
@@ -795,7 +788,7 @@
   {
    "date": "2026-11-30",
    "kind": "wheel",
-   "title": "The Wheel: Threes Made",
+   "title": "The Wheel: Threes",
    "repeat": false,
    "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
   },
@@ -807,6 +800,13 @@
    "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
   },
   {
+   "date": "2026-12-01",
+   "kind": "ts",
+   "title": "Origins Jukebox Pack (3 PM ET)",
+   "detail": "Live drop.",
+   "repeat": false
+  },
+  {
    "date": "2026-12-02",
    "kind": "wheel",
    "title": "The Wheel: Points",
@@ -814,11 +814,39 @@
    "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
   },
   {
+   "date": "2026-12-02",
+   "kind": "ts",
+   "title": "WNBA Vault Packs go live",
+   "detail": "Premium Vault Pack $29 · Vault Pack $5 · trade-in auctions with any WNBA Moments.",
+   "repeat": false
+  },
+  {
+   "date": "2026-12-02",
+   "kind": "ts",
+   "title": "Origins set leaderboard snapshot (12 PM ET)",
+   "detail": "Lock your Moments before the snapshot.",
+   "repeat": false
+  },
+  {
+   "date": "2026-12-02",
+   "kind": "ts",
+   "title": "Origins upgrade auctions open (3 PM ET)",
+   "detail": "Group 1. Trade in a rookie's Rookie Debuts to bid; top 10 bids win his Origins /99.",
+   "repeat": false
+  },
+  {
    "date": "2026-12-03",
    "kind": "wheel",
    "title": "The Wheel: Blocks",
    "repeat": false,
    "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
+   "date": "2026-12-03",
+   "kind": "ts",
+   "title": "Origins quests open (3 PM ET)",
+   "detail": "Earn early access to the Origins drop.",
+   "repeat": false
   },
   {
    "date": "2026-12-04",
@@ -850,11 +878,32 @@
    "repeat": false
   },
   {
+   "date": "2026-12-07",
+   "kind": "wheel",
+   "title": "The Wheel closes (3 PM ET)",
+   "detail": "Lock a leader for all five spins for the Players of the Week Pack: Giannis Antetokounmpo and Victor Wembanyama (Metallic Silver).",
+   "repeat": false
+  },
+  {
    "date": "2026-12-08",
    "kind": "nba",
    "title": "NBA Cup semifinals",
    "detail": "Played at the higher seeds' home arenas.",
    "end": "2026-12-09"
+  },
+  {
+   "date": "2026-12-08",
+   "kind": "ts",
+   "title": "Origins public pre-orders (3 PM ET)",
+   "detail": "Class of 2026 rookies, Origins first Rare set.",
+   "repeat": false
+  },
+  {
+   "date": "2026-12-09",
+   "kind": "ts",
+   "title": "Origins drop (3 PM ET)",
+   "detail": "Origins Standard /99, Hexwave /25 and Animated /10 · Mythic Motion Legendary /25 · Mojo, Equinox, Kingmaker, Skyline, Clamps and Vintage Vibes.",
+   "repeat": false
   },
   {
    "date": "2026-12-11",
@@ -868,12 +917,6 @@
    "title": "Bills at Packers",
    "detail": "8:20 PM ET · Sunday Night Football · score predictor giveaway on X",
    "repeat": false
-  },
-  {
-   "date": "2026-12-16",
-   "kind": "ts",
-   "title": "Origins drop",
-   "detail": "From the Top Shot 2026-27 roadmap."
   },
   {
    "date": "2026-12-17",
@@ -930,6 +973,13 @@
    "repeat": false
   },
   {
+   "date": "2027-01-04",
+   "kind": "ts",
+   "title": "Mythic Motion and Mojo races end (11 PM ET)",
+   "detail": "First to complete Mythic Motion wins the Wembanyama Omega /1; first to complete Mojo wins the Cooper Flagg Omega /1.",
+   "repeat": false
+  },
+  {
    "date": "2027-01-10",
    "kind": "give",
    "title": "Jets at Bills",
@@ -969,6 +1019,13 @@
    "title": "The National (NSCC) 2027",
    "detail": "Jul 28 – Aug 1 · Donald E. Stephens Convention Center, Rosemont, IL. The biggest card show in the hobby.",
    "end": "2027-08-01"
+  },
+  {
+   "date": "1977-01-26",
+   "kind": "vc",
+   "title": "Vince Carter's birthday",
+   "detail": "Born in Daytona Beach, Florida.",
+   "repeat": true
   }
  ]
 }
