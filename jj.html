@@ -220,7 +220,8 @@ async function walletJokers(addr){let last;
   throw last}
 let MINE=null, OWN=null;
 const LABELS={"0x699bf284101a76f1":"Jolly Joker team"};   // known wallets get a name instead of an address
-const nameOf=a=>LABELS[a]||short(a);
+function xOf(a){if(typeof M==="undefined"||!M||!OWN)return null;for(const id in M){const o=(OWN.owners[id]||"").toLowerCase();if(o===a&&M[id].x)return M[id].x}return null}
+const nameOf=a=>LABELS[a]||(xOf(a)?"⭐ @"+xOf(a):short(a));
 function ownerStats(){if(!OWN||!D)return;
   $("count").innerHTML=`All ${D.ids.length.toLocaleString()} Jolly Jokers on one wall · <b style="color:var(--gold)">${OWN.unique.toLocaleString()} unique holders</b> found (${OWN.found.toLocaleString()} of ${OWN.total.toLocaleString()} Jokers located, ${OWN.asof})`;
   showTop()}
