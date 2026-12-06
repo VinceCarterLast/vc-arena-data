@@ -215,7 +215,11 @@ load();for(const id of["tA","tB","when","prize","prizeImg","picks"])$(id).value=
 if(/[?&]host\b/.test(location.search)&&!/#b=/.test(location.hash)){
   const n=t=>String(t||"").split("\n").filter(l=>l.trim()).length;
   fetch("https://raw.githubusercontent.com/VinceCarterLast/vc-arena-data/main/predict.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
-    if(!d||n(d.picks)<n(S.picks))return;for(const k of["tA","tB","when","prize","prizeImg","picks"])if(d[k]!=null){S[k]=d[k];$(k).value=d[k]}save();render()}).catch(()=>{})}
+    if(!d)return;const newGame=d.tA!==S.tA||d.tB!==S.tB||d.when!==S.when;
+    if(!newGame&&n(d.picks)<n(S.picks))return;   // same game: keep this phone's unpublished picks
+    for(const k of["tA","tB","when","prize","prizeImg","picks"])if(d[k]!=null){S[k]=d[k];$(k).value=d[k]}
+    if(newGame)for(const k of["a","b","q","final","clock"])if(d[k]!=null)S[k]=d[k];   // new game: start fresh
+    save();render()}).catch(()=>{})}
 function loadBoard(){if(/[?&]host\b/.test(location.search)||/#b=/.test(location.hash))return;
   fetch("https://raw.githubusercontent.com/VinceCarterLast/vc-arena-data/main/predict.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
     if(!d)return;for(const k of["tA","tB","when","prize","prizeImg","picks"])if(d[k]!=null){S[k]=d[k];$(k).value=d[k]}
