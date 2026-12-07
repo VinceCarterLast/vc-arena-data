@@ -1,6 +1,13 @@
 {
- "updated": "2026-12-01",
+ "updated": "2026-12-07",
  "events": [
+  {
+   "date": "1977-01-26",
+   "kind": "vc",
+   "title": "Vince Carter's birthday",
+   "detail": "Born in Daytona Beach, Florida.",
+   "repeat": true
+  },
   {
    "date": "1998-06-24",
    "kind": "vc",
@@ -885,6 +892,13 @@
    "repeat": false
   },
   {
+   "date": "2026-12-07",
+   "kind": "wheel",
+   "title": "The Wheel: Rebounds",
+   "repeat": false,
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
    "date": "2026-12-08",
    "kind": "nba",
    "title": "NBA Cup semifinals",
@@ -899,6 +913,13 @@
    "repeat": false
   },
   {
+   "date": "2026-12-08",
+   "kind": "wheel",
+   "title": "The Wheel: Steals",
+   "repeat": false,
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
    "date": "2026-12-09",
    "kind": "ts",
    "title": "Origins drop (3 PM ET)",
@@ -906,10 +927,32 @@
    "repeat": false
   },
   {
+   "date": "2026-12-10",
+   "kind": "wheel",
+   "title": "The Wheel: Points",
+   "repeat": false,
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
    "date": "2026-12-11",
    "kind": "nba",
    "title": "NBA Cup Championship",
    "detail": "Hinkle Fieldhouse, Indianapolis (moved from Las Vegas this year)."
+  },
+  {
+   "date": "2026-12-11",
+   "kind": "wheel",
+   "title": "The Wheel: Threes Made",
+   "repeat": false,
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
+   "date": "2026-12-12",
+   "kind": "wheel",
+   "title": "The Wheel: Assists (weekend)",
+   "repeat": false,
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader. Sat + Sun combined.",
+   "end": "2026-12-13"
   },
   {
    "date": "2026-12-13",
@@ -1019,13 +1062,6 @@
    "title": "The National (NSCC) 2027",
    "detail": "Jul 28 – Aug 1 · Donald E. Stephens Convention Center, Rosemont, IL. The biggest card show in the hobby.",
    "end": "2027-08-01"
-  },
-  {
-   "date": "1977-01-26",
-   "kind": "vc",
-   "title": "Vince Carter's birthday",
-   "detail": "Born in Daytona Beach, Florida.",
-   "repeat": true
   }
  ]
 }
