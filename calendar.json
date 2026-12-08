@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07",
+ "updated": "2026-12-08",
  "events": [
   {
    "date": "1977-01-26",
@@ -386,6 +386,13 @@
    "kind": "ts",
    "title": "Stress test trade-in auction (10:30–11 PM ET)",
    "detail": "30-minute auction: trade in Rookie Debut moments, top 10 bids each won a Cam Boozer Tip-Off Pack. Every moment counted at its edition's median sale price."
+  },
+  {
+   "date": "2026-11-06",
+   "kind": "ts",
+   "title": "Trade-in bid value now uses the median",
+   "detail": "Bid value = median of the edition's sales in the last 30 days (or last 10 sales), one sale per buyer, buybacks excluded. Locked when each auction opens. Running as a trial.",
+   "repeat": false
   },
   {
    "date": "2026-11-07",
@@ -909,7 +916,7 @@
    "date": "2026-12-08",
    "kind": "ts",
    "title": "Origins public pre-orders (3 PM ET)",
-   "detail": "Class of 2026 rookies, Origins first Rare set.",
+   "detail": "Order Cases ($2,500, up to 10), Boxes ($250, up to 25) and Collector Packs ($29, up to 50). Draws run Wed, Dec 9. Group 3 upgrade auctions are open until Dec 9 at 12 PM ET.",
    "repeat": false
   },
   {
@@ -922,8 +929,30 @@
   {
    "date": "2026-12-09",
    "kind": "ts",
-   "title": "Origins drop (3 PM ET)",
-   "detail": "Origins Standard /99, Hexwave /25 and Animated /10 · Mythic Motion Legendary /25 · Mojo, Equinox, Kingmaker, Skyline, Clamps and Vintage Vibes.",
+   "title": "Origins drop: draws + Trade Ticket Pack",
+   "detail": "Case draw 3 PM ET · Box draw 4 PM · Collector Pack draw 5 PM · Trade Ticket Pack 3:30 PM (10,000 packs, up to 150 each). Upgrade auction Moments delivered today.",
+   "repeat": false
+  },
+  {
+   "date": "2026-12-09",
+   "kind": "ts",
+   "title": "Group 3 upgrade auctions close (12 PM ET)",
+   "detail": "Last chance to trade in Rookie Debuts for Caleb Wilson, Yaxel Lendeborg, Brayden Burries, Keaton Wagler and the rest of Group 3. Top 10 bids win an Origins /99.",
+   "repeat": false
+  },
+  {
+   "date": "2026-12-09",
+   "kind": "ts",
+   "title": "Collector Pack trade-in auction (11 AM to 6 PM ET)",
+   "detail": "Bid with Rookie Debut Moments from any season. Top 25 bids each win an Origins Collector Pack.",
+   "repeat": false
+  },
+  {
+   "date": "2026-12-09",
+   "kind": "ts",
+   "title": "Set challenges open (3 PM ET)",
+   "detail": "Complete Mythic Motion or Mojo first for an Omega /1. Equinox and Clamps rewards too. Lock one of every play, any parallel.",
+   "end": "2027-01-04",
    "repeat": false
   },
   {
@@ -932,6 +961,14 @@
    "title": "The Wheel: Points",
    "repeat": false,
    "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
+   "date": "2026-12-10",
+   "kind": "ts",
+   "title": "Origins Overtime Packs (weekdays)",
+   "detail": "A new pack each weekday. Overtime trade-in auction 11 AM to 6 PM ET each day: bid Rookie Debuts, top 50 bids win a pack.",
+   "end": "2026-12-23",
+   "repeat": false
   },
   {
    "date": "2026-12-11",
@@ -947,6 +984,20 @@
    "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
   },
   {
+   "date": "2026-12-11",
+   "kind": "ts",
+   "title": "Players of the Week Quest ends (3 PM ET)",
+   "detail": "Extended from Monday because stat updates ran late over the weekend.",
+   "repeat": false
+  },
+  {
+   "date": "2026-12-11",
+   "kind": "ts",
+   "title": "First Player of the Month Quest opens (3 PM ET)",
+   "detail": "New monthly quest from Top Shot.",
+   "repeat": false
+  },
+  {
    "date": "2026-12-12",
    "kind": "wheel",
    "title": "The Wheel: Assists (weekend)",
@@ -959,6 +1010,13 @@
    "kind": "give",
    "title": "Bills at Packers",
    "detail": "8:20 PM ET · Sunday Night Football · score predictor giveaway on X",
+   "repeat": false
+  },
+  {
+   "date": "2026-12-14",
+   "kind": "wheel",
+   "title": "The Wheel closes (12 PM ET)",
+   "detail": "Lock a leader for every spin before the deadline.",
    "repeat": false
   },
   {
@@ -1018,8 +1076,8 @@
   {
    "date": "2027-01-04",
    "kind": "ts",
-   "title": "Mythic Motion and Mojo races end (11 PM ET)",
-   "detail": "First to complete Mythic Motion wins the Wembanyama Omega /1; first to complete Mojo wins the Cooper Flagg Omega /1.",
+   "title": "Set challenges end (11 PM ET)",
+   "detail": "Mythic Motion (1st: Wembanyama Omega /1), Mojo (1st: Cooper Flagg Omega /1), Equinox (first 5: Lillard Jukebox /10) and Clamps (first 25: Durant Hardcourt /50). Top Shot's graphic says Jan 31, the blog says Jan 4.",
    "repeat": false
   },
   {
