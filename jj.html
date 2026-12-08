@@ -191,7 +191,8 @@ function prof(id){const m=M&&M[id];if(!m||!okX(m.x))return null;const p=PRO[m.x.
 function fresh(p){const t=Date.parse(p&&p.u);return t&&Date.now()-t<STALE}
 function verified(id,p){const ow=(OWN&&OWN.owners[id]||"").toLowerCase();return !!(p&&p.w&&ow&&ow===String(p.w).toLowerCase())}
 function wantOf(id,p){const w=p&&p.want;const v=w&&typeof w==="object"?(w[id]??w["*"]):w;const n=Number(v);return n>0&&n<1e6?n:0}
-function trading(id){const p=prof(id);return !!(p&&p.trade&&fresh(p)&&verified(id,p))}
+const keep=(id,p)=>!!(p&&Array.isArray(p.keep)&&p.keep.map(String).includes(String(id)));
+function trading(id){const p=prof(id);return !!(p&&p.trade&&!keep(id,p)&&fresh(p)&&verified(id,p))}
 function price(id){const p=prof(id);if(!p||!p.sell||!fresh(p)||!verified(id,p))return 0;const v=Number(p.sell[id]);return v>0&&v<1e6?v:0}
 function dealBtns(){if(!M)return;const ids=Object.keys(M);const nt=ids.filter(trading).length,ns=ids.filter(price).length;
   $("trades").hidden=!nt;$("trades").textContent=`🟢 Open to trades (${nt})${TRADE?" ✓":""}`;
@@ -245,7 +246,7 @@ function passport(id,m,tr,ow){const p=prof(id),x=m.x,nm=esc(m.n||x),mine=Object.
     <b>X</b><span><a href="https://x.com/${x}" ${lnk()}>@${x}</a></span>
     <b>Jokers</b><span>${mine} claimed${rk?` · Rank #${rk}`:""}</span>
     ${ow?`<b>Wallet</b><span><a href="https://www.flowscan.io/account/${esc(ow)}" ${lnk()}>${esc(short(ow))}</a>${ver?" ✅":""}</span>`:""}
-    ${p?`<b>Trades</b><span class="sw ${trd?"on":"off"}"><span class="tg"></span>${trd?"Open to trades":"Not trading right now"}</span>`:""}
+    ${p?`<b>Trades</b><span class="sw ${trd?"on":"off"}"><span class="tg"></span>${trd?"Open to trades":keep(id,p)?"Not trading this Joker":"Not trading right now"}</span>`:""}
     ${p&&ok&&p.dm?`<b>DMs</b><span>Open on X</span>`:""}
     ${p&&p.u?`<b>Updated</b><span>${esc(new Date(p.u+"T12:00").toLocaleDateString("en-CA",{month:"short",day:"numeric",year:"numeric"}))}</span>`:""}
    </div></div>${trd?`<div class="stamp">OPEN FOR TRADES</div>`:""}</div>`;
