@@ -927,6 +927,14 @@
    "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
   },
   {
+   "date": "2026-12-08",
+   "kind": "ts",
+   "title": "Klay Thompson Top Shot This trade-in (ends 3 PM ET)",
+   "detail": "Trade in Klay Thompson Moments for his Top Shot This Moment. Every bid of $10 or more wins.",
+   "repeat": false,
+   "end": "2026-12-14"
+  },
+  {
    "date": "2026-12-09",
    "kind": "ts",
    "title": "Origins drop: draws + Trade Ticket Pack",
@@ -1030,13 +1038,6 @@
    "kind": "ts",
    "title": "Origins Overtime Pack + trade-in auction",
    "detail": "New Overtime Pack today (check Top Shot for the player and time). Trade-in auction 11 AM to 6 PM ET: bid Rookie Debut Moments from any season, top 50 bids each win a pack.",
-   "repeat": false
-  },
-  {
-   "date": "2026-12-14",
-   "kind": "ts",
-   "title": "Klay Thompson Top Shot This trade-in ends (3 PM ET)",
-   "detail": "Trade in Klay Thompson Moments for his Top Shot This Moment. Every bid of $10 or more wins.",
    "repeat": false
   },
   {
