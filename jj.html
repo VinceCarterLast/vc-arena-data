@@ -188,7 +188,7 @@ function hiRes(id){let im=HI.get(id);if(im)return im;
 function pump(){while(loading<12&&QUEUE.length){const[im,id]=QUEUE.shift();if(!HI.has(id))continue;loading++;
   im.onload=im.onerror=()=>{loading--;pump();clearTimeout(pump.t);pump.t=setTimeout(draw,60)};im.src=full(id)}}
 let CLAIM=false,SALE=false,TRADE=false,PRO={},SP=null;
-let GOATS=new Set();const GOAT_EXTRA=[760,1122,1370,1629,1822,3606,4513,4586,4770];   // Golden Goats spotted by picture (traits not readable yet)
+let GOATS=new Set();const GOAT_EXTRA=[716,760,1122,1370,1629,1822,3606,4265,4513,4586,4770];   // Golden Goats spotted by picture (traits not readable yet)
 const TEAMW="0x699bf284101a76f1";
 let TEAM=new Set();
 function teamSet(){if(!OWN)return;TEAM=new Set(Object.entries(OWN.owners).filter(([k,v])=>String(v).toLowerCase()===TEAMW).map(([k])=>Number(k)));
