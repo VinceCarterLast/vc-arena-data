@@ -128,7 +128,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
 </header>
 <div id="tip" hidden></div>
 <div id="jotd" hidden><img id="jImg" alt=""><div><b>JOKER OF THE DAY</b><span id="jTxt"></span></div></div>
-<div id="panel"><button id="trades" hidden style="margin:0 0 6px;width:100%;background:#123d22;border-color:#22c55e;color:#bff5cf">🟢 Open to trades</button><button id="forsale" hidden style="margin:0 0 6px;width:100%;background:#123d22;border-color:#22c55e;color:#bff5cf">💲 For sale</button><button id="goatsBtn" style="margin:0 0 6px;width:100%;background:#3a2c06;border-color:#f2c94c;color:#ffe9a3">🐐 Golden Goats (16)</button><button id="teamBtn" hidden style="margin:0 0 6px;width:100%;background:#3a0b1c;border-color:#ff2d6f;color:#ffc2d4">🔴 Team Vault</button><button id="clear" style="margin:0 0 4px;width:100%;font-size:11px;letter-spacing:1px;opacity:.75">CLEAR FILTERS</button><div id="sels"></div><div id="match"></div></div>
+<div id="panel"><button id="trades" hidden style="margin:0 0 6px;width:100%;background:#123d22;border-color:#22c55e;color:#bff5cf">🟢 Open to trades</button><button id="forsale" hidden style="margin:0 0 6px;width:100%;background:#123d22;border-color:#22c55e;color:#bff5cf">💲 For sale</button><button id="goatsBtn" hidden style="margin:0 0 6px;width:100%;background:#3a2c06;border-color:#f2c94c;color:#ffe9a3">🐐 Golden Goats (16)</button><button id="teamBtn" hidden style="margin:0 0 6px;width:100%;background:#3a0b1c;border-color:#ff2d6f;color:#ffc2d4">🔴 Team Vault</button><button id="clear" style="margin:0 0 4px;width:100%;font-size:11px;letter-spacing:1px;opacity:.75">CLEAR FILTERS</button><div id="sels"></div><div id="match"></div></div>
 <div id="mine">
   <b>👛 Find my Jokers</b>
   <div class="sub">Paste a Flow / Dapper wallet address (starts with 0x). Read-only: nothing to connect or sign.</div>
@@ -188,7 +188,8 @@ function hiRes(id){let im=HI.get(id);if(im)return im;
 function pump(){while(loading<12&&QUEUE.length){const[im,id]=QUEUE.shift();if(!HI.has(id))continue;loading++;
   im.onload=im.onerror=()=>{loading--;pump();clearTimeout(pump.t);pump.t=setTimeout(draw,60)};im.src=full(id)}}
 let CLAIM=false,SALE=false,TRADE=false,PRO={},SP=null;
-const GOATS=new Set([716,760,1122,1370,1629,1922,2493,3561,3606,3995,4265,4506,4513,4561,4770,4926]),TEAMW="0x699bf284101a76f1";
+let GOATS=new Set();const GOAT_EXTRA=[760,1122,1370,1629,1822,3606,4513,4586,4770];   // Golden Goats spotted by picture (traits not readable yet)
+const TEAMW="0x699bf284101a76f1";
 let TEAM=new Set();
 function teamSet(){if(!OWN)return;TEAM=new Set(Object.entries(OWN.owners).filter(([k,v])=>String(v).toLowerCase()===TEAMW).map(([k])=>Number(k)));
   $("teamBtn").hidden=!TEAM.size;spBtns()}
@@ -217,7 +218,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#goatsBtn,#teamBtn");if(!b)return;e.stopPropagation();
   const k=b.id==="goatsBtn"?"goat":"team";SP=SP===k?null:k;TRADE=SALE=false;
   MATCH=SP?new Set(SP==="goat"?GOATS:TEAM):null;
-  $("match").textContent=SP?(SP==="goat"?"🐐 The 16 Golden Goats":`🔴 ${TEAM.size} Jokers in the Team Vault`):"";
+  $("match").textContent=SP?(SP==="goat"?`🐐 The ${GOATS.size} Golden Goats`:`🔴 ${TEAM.size} Jokers in the Team Vault`):"";
   spBtns();if(M)dealBtns();if(SP)fit();draw()},true);
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("#claimCard");if(!c)return;e.stopPropagation();CLAIM=!CLAIM;c.classList.toggle("on",CLAIM);claimBar();draw()},true);
 function claimBar(){if(!M)return;const n=Object.keys(M).length,h=new Set(Object.values(M).map(v=>v.x)).size,p=n/5000*100;
@@ -315,7 +316,7 @@ $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){toWall();find(Number($
 $("fit").onclick=()=>{hi=null;fit()};
 addEventListener("resize",size);
 window.JJ={get D(){return D},get IMG(){return IMG},open:id=>{hi=id;open(id)},ready:()=>!!(D&&IMG.complete)};
-const FORDER=["Background","Clothes","Eyes","Eyewear","Head","Mouth","Necklace","Nose","Skin","Stripes"];
+const FORDER=["Background","Clothes","Eyes","Eyewear","Head","Mouth","Neckwear","Nose","Skin","Stripes"];
 function buildFilters(){const types={};for(const tr of Object.values(T.traits))for(const[k,v]of Object.entries(tr)){(types[k]??={})[v]=(types[k][v]||0)+1}
   const keys=Object.keys(types).sort((a,b)=>((FORDER.indexOf(a)+99)%99)-((FORDER.indexOf(b)+99)%99)||a.localeCompare(b));
   $("sels").innerHTML=keys.map(k=>`<select data-k="${k}" title="${k}"><option value="">${k}</option>`+
@@ -413,7 +414,7 @@ fetch("jj.json?t="+Date.now()).then(r=>r.json()).then(d=>{D=d;
   fetch("jj_members.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(m=>{if(m){M=m;draw();claimBar();saleBtn()}}).catch(()=>{});
   fetch("jj_owners.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(o=>{if(o&&o.owners){OWN=o;ownerStats();dealBtns();teamSet();draw()}}).catch(()=>{});
   fetch("jj_profiles.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(p=>{if(p&&typeof p==="object"){PRO={};for(const[k,v]of Object.entries(p))if(okX(k)&&v&&typeof v==="object")PRO[k.toLowerCase()]=v;dealBtns();draw()}}).catch(()=>{});
-  fetch("jj_traits.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(t=>{if(t&&t.traits){T=t;buildFilters()}}).catch(()=>{});
+  fetch("jj_traits.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(t=>{if(t&&t.traits){T=t;GOATS=new Set(Object.keys(t.traits).filter(k=>t.traits[k].Neckwear==="Golden Goat").map(Number).concat(GOAT_EXTRA));$("goatsBtn").hidden=!GOATS.size;spBtns();buildFilters();draw()}}).catch(()=>{});
 }).catch(()=>{$("load").textContent="Couldn't load the wall. Try refreshing."});
 </script>
 <script type="module">

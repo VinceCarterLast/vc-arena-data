@@ -97,7 +97,7 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 </section>
 
 <section>
-  <h3>THE 16 <em>GOLDEN GOATS</em></h3>
+  <h3>THE <span id="gN"></span> <em>GOLDEN GOATS</em></h3>
   <div class="lead">Revealed 10 Aug 2022. Gold skin and the golden goat necklace, each one a tribute to a sports legend. Tap one to find it on the wall.</div>
   <div class="goats" id="goats"></div>
 </section>
@@ -112,14 +112,16 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 <footer>Built for the Jolly Joker Sports Society community by <a href="https://x.com/VC15Tracker" target="_blank" rel="noopener">@VC15Tracker</a> · Sources: <a href="https://x.com/jollyjokersnft" target="_blank" rel="noopener">@jollyjokersnft</a> posts · Know a moment we missed? Tell us on X.</footer>
 <script>
 const BASE="https://jollyjokers.s3.us-east-1.amazonaws.com/";
-const GOATS=[716,760,1122,1370,1629,1922,2493,3561,3606,3995,4265,4506,4513,4561,4770,4926];
+let GOATS=[];const GOAT_EXTRA=[760,1122,1370,1629,1822,3606,4513,4586,4770];
 const TAGS={mint:["Mint","#f2c94c"],partners:["Partners","#60a5fa"],community:["Community","#a78bfa"],goats:["Golden Goats","#fbbf24"],tools:["Tools","#3ee07f"],otm:["OTM","#c084fc"]};
 const BIG=new Set(["Own the Moment begins","Goodbye, Own the Moment","Public mint is live","OFFICIALLY SOLD OUT","The 16 Golden Goats revealed","2,000th unique holder","Mint details: $299"]);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const img=id=>BASE+id+".png";
 const fmt=d=>new Date(d+"T12:00").toLocaleDateString("en-CA",{day:"numeric",month:"short",year:"numeric"});
-document.getElementById("mosaic").innerHTML=[716,1122,1629,2493,3561,3995,4513,4926].map(i=>`<img src="${img(i)}" alt="Golden Goat #${i}" loading="lazy">`).join("");
-document.getElementById("goats").innerHTML=GOATS.map(i=>`<a href="jj.html#${i}"><img src="${img(i)}" alt="Golden Goat #${i}" loading="lazy"><span>#${i}</span></a>`).join("");
+function heroGoats(){document.getElementById("mosaic").innerHTML=GOATS.slice(0,8).map(i=>`<img src="${img(i)}" alt="Golden Goat #${i}" loading="lazy">`).join("")}
+function goats(){document.getElementById("gN").textContent=GOATS.length;
+  document.getElementById("goats").innerHTML=GOATS.map(i=>`<a href="jj.html#${i}"><img src="${img(i)}" alt="Golden Goat #${i}" loading="lazy"><span>#${i}</span></a>`).join("");}
+fetch("jj_traits.json?t="+Date.now()).then(r=>r.json()).then(t=>{GOATS=[...new Set(Object.keys(t.traits).filter(k=>t.traits[k].Neckwear==="Golden Goat").map(Number).concat(GOAT_EXTRA))].sort((a,b)=>a-b);goats();if(typeof heroGoats==="function")heroGoats()}).catch(()=>{});
 let H=null,TAG="all";
 function draw(){
   const ev=H.events.filter(e=>TAG==="all"||e.tag===TAG);let yr="",out="";
