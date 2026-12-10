@@ -187,7 +187,8 @@ let M=null, CUR=null, T=null, F={}, MATCH=null, D=null, IMG=new Image(), pos={},
 
 function size(){dpr=window.devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;cv.style.width=innerWidth+"px";cv.style.height=innerHeight+"px";draw()}
 function fit(){s=Math.min(innerWidth/W,(innerHeight-120)/H);ox=(innerWidth-W*s)/2;oy=(innerHeight-H*s)/2+20;draw()}
-function draw(){if(!D)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#0b0c12";ctx.fillRect(0,0,innerWidth,innerHeight);
+let RAF=0;function draw(){if(!RAF)RAF=requestAnimationFrame(()=>{RAF=0;drawNow()})}
+function drawNow(){if(!D)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#0b0c12";ctx.fillRect(0,0,innerWidth,innerHeight);
   ctx.imageSmoothingEnabled=s<1;ctx.drawImage(IMG,ox,oy,W*s,H*s);
   // sharp images when zoomed in: load each visible Joker's full picture
   const t=D.tile*s;
@@ -195,7 +196,7 @@ function draw(){if(!D)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#0
       r0=Math.max(0,Math.floor(-oy/t)),r1=Math.floor((innerHeight-oy)/t);
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const id=D.ids[r*D.cols+c];if(id==null)continue;
       const im=hiRes(id);if(im&&im.complete&&im.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(im,ox+c*t,oy+r*t,t,t)}}}
-  if(TEAM.size&&t>=3)glow(TEAM,"#ff2d6f",Math.max(4,t*.35),Math.max(1,t*.06),t);
+  if(TEAM.size&&(t>=8||SP==="team"))glow(TEAM,"#ff2d6f",Math.max(4,t*.35),Math.max(1,t*.06),t);
   if(t>=2){glow(GOATS,"#ffd54a",Math.max(6,t*.6),Math.max(1.2,t*.08),t);
     if(t>=10){ctx.save();ctx.lineWidth=Math.max(.6,t*.025);ctx.strokeStyle="#fff7d1";for(const id of GOATS){const p=pos[id];if(p)ctx.strokeRect(ox+p[0]*s+t*.1,oy+p[1]*s+t*.1,t*.8,t*.8)}ctx.restore()}
     if(t>=28){ctx.font=`${Math.round(t*.22)}px sans-serif`;ctx.textAlign="left";ctx.textBaseline="bottom";for(const id of GOATS){const p=pos[id];if(p)ctx.fillText("🐐",ox+p[0]*s+t*.06,oy+p[1]*s+t*.96)}}}
@@ -226,8 +227,9 @@ let TEAM=new Set();
 function teamSet(){if(!OWN)return;TEAM=new Set(Object.entries(OWN.owners).filter(([k,v])=>String(v).toLowerCase()===TEAMW).map(([k])=>Number(k)));
   $("teamBtn").hidden=!TEAM.size;spBtns()}
 function spBtns(){$("goatsBtn").textContent=`🐐 Golden Goats (${GOATS.size})${SP==="goat"?" ✓":""}`;$("teamBtn").textContent=`🔴 Team Vault (${TEAM.size})${SP==="team"?" ✓":""}`}
-function glow(set,col,blur,lw,t){ctx.save();ctx.shadowColor=col;ctx.shadowBlur=blur;ctx.lineWidth=lw;ctx.strokeStyle=col;
-  for(const id of set){const p=pos[id];if(p)ctx.strokeRect(ox+p[0]*s+lw/2,oy+p[1]*s+lw/2,t-lw,t-lw)}ctx.restore()}
+function glow(set,col,blur,lw,t){const busy=drag||pinch,W2=innerWidth,H2=innerHeight;ctx.save();
+  if(!busy){ctx.shadowColor=col;ctx.shadowBlur=blur}ctx.lineWidth=busy?lw*1.6:lw;ctx.strokeStyle=col;
+  for(const id of set){const p=pos[id];if(!p)continue;const x=ox+p[0]*s,y=oy+p[1]*s;if(x>W2||y>H2||x+t<0||y+t<0)continue;ctx.strokeRect(x+lw/2,y+lw/2,t-lw,t-lw)}ctx.restore()}
 // ---- profiles (jj_profiles.json, keyed by X handle). Everything is checked and escaped: no outside links, no HTML.
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const okX=h=>/^[A-Za-z0-9_]{1,15}$/.test(h||"");
@@ -277,7 +279,7 @@ function celebrate(g){const b=document.createElement("div");b.id="goalBanner";b.
     if(++f<260)requestAnimationFrame(tick);else c.remove()})()}
 function short(a){return a.slice(0,6)+"…"+a.slice(-4)}
 const PLAIN='\n  <img id="mImg" alt="">\n  <h2 id="mTitle"></h2>\n  <div class="traits" id="mTraits"></div>\n  <div class="sub" id="mOwner" style="margin-top:8px"></div>\n  <div id="mX" style="margin-top:8px"></div>\n  <button id="copy" style="margin-top:10px">🔗 Copy link to this Joker</button>\n  <p class="sub" style="margin:8px 0 0">Tap outside to close</p>\n';
-function open(id){const tr=T&&T.traits[id],ow=(OWN&&OWN.owners[id])||(T&&T.owners[id]);CUR=id;const m=M&&M[id];
+function open(id){const tr=T&&T.traits[id],ow=(OWN&&OWN.owners[id])||(T&&T.owners&&T.owners[id]);CUR=id;const m=M&&M[id];
   const box=document.querySelector("#modal .box");
   if(m&&okX(m.x)){box.classList.add("pp");box.innerHTML=passport(id,m,tr,ow)}
   else{box.classList.remove("pp");box.innerHTML=PLAIN;
@@ -339,8 +341,8 @@ cv.addEventListener("pointermove",e=>{
   const id=at(e.clientX,e.clientY),t=$("tip");if(id==null||e.pointerType!=="mouse"){t.hidden=true;return}
   t.hidden=false;t.textContent="Jolly Joker #"+id;t.style.left=(e.clientX+12)+"px";t.style.top=(e.clientY+12)+"px"});
 cv.addEventListener("pointerup",e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;cv.classList.remove("drag");
-  if(drag&&moved<6){const id=at(e.clientX,e.clientY);if(id!=null){hi=id;draw();open(id)}}drag=null});
-function endDrag(e){pts.delete(e.pointerId);if(e.pointerType==="mouse")pts.clear();if(pts.size<2)pinch=null;drag=null;cv.classList.remove("drag")}   // never leave the hand stuck
+  if(drag&&moved<6){const id=at(e.clientX,e.clientY);if(id!=null){hi=id;draw();open(id)}}drag=null;draw()});
+function endDrag(e){pts.delete(e.pointerId);if(e.pointerType==="mouse")pts.clear();if(pts.size<2)pinch=null;drag=null;cv.classList.remove("drag");draw()}   // never leave the hand stuck
 cv.addEventListener("pointercancel",endDrag);cv.addEventListener("lostpointercapture",endDrag);
 addEventListener("blur",()=>{pts.clear();pinch=null;drag=null;cv.classList.remove("drag")});
 cv.addEventListener("pointerleave",()=>$("tip").hidden=true);
@@ -410,8 +412,8 @@ function ownerStats(){if(!OWN||!D)return;
   $("count").innerHTML=`All ${D.ids.length.toLocaleString()} Jolly Jokers on one wall · <b style="color:var(--gold)">${OWN.unique.toLocaleString()} unique holders</b> found (${OWN.found.toLocaleString()} of ${OWN.total.toLocaleString()} Jokers located, ${OWN.asof})`;
   showTop()}
 let TOPN=10;
-function rankOf(a){if(!OWN||!OWN.holders[a])return null;const n=OWN.holders[a];   // tied wallets share a rank
-  return 1+Object.values(OWN.holders).filter(x=>x>n).length}
+let RK=null;function rankOf(a){if(!OWN||!OWN.holders[a])return null;   // tied wallets share a rank
+  if(!RK){RK={};const v=Object.values(OWN.holders).sort((x,y)=>y-x);for(const[w,n]of Object.entries(OWN.holders))RK[w]=1+v.findIndex(x=>x===n)}return RK[a]}
 function showTop(){if(!OWN)return;const all=Object.entries(OWN.holders),me=($("wAddr").value||"").toLowerCase();
   $("mTop").innerHTML=`<label style="display:block;font:800 12px Barlow;color:var(--muted);margin:12px 0 4px;text-transform:uppercase">🏆 Top holders (${all.length.toLocaleString()} wallets)</label>`+
     all.slice(0,TOPN).map(([a,n])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0${a===me?";background:#f2c94c22;border-radius:6px":""}"><a href="#" data-w="${a}" style="color:#fff">${rankOf(a)}. ${nameOf(a)}</a><b style="color:var(--gold)">${n}</b></div>`).join("")+
@@ -420,9 +422,17 @@ function showTop(){if(!OWN)return;const all=Object.entries(OWN.holders),me=($("w
   const m=$("more");if(m)m.onclick=()=>{TOPN+=50;showTop()}}
 async function showWallet(raw){let a=(raw||"").trim().toLowerCase();if(!a.startsWith("0x"))a="0x"+a;
   if(!/^0x[0-9a-f]{16}$/.test(a)){$("mRes").innerHTML=`<span style="color:#e5484d">That doesn't look like a Flow address. It should be 0x followed by 16 letters/numbers.</span>`;return}
-  $("wAddr").value=a;$("mRes").textContent="🃏 Checking the blockchain…";
-  try{const ids=await walletJokers(a);toWall();
-    if(T)for(const id of ids)T.owners[id]=a;
+  $("wAddr").value=a;
+  const cached=OWN?Object.keys(OWN.owners).filter(k=>(OWN.owners[k]||"").toLowerCase()===a).map(Number):[];
+  if(cached.length){paintWallet(a,cached);$("mRes").insertAdjacentHTML("beforeend",'<div class="sub" id="wChk">🃏 Double-checking the blockchain…</div>')}
+  else $("mRes").textContent="🃏 Checking the blockchain…";
+  try{const ids=await walletJokers(a);if($("wAddr").value!==a)return;
+    if(cached.length&&ids.length===cached.length&&ids.every(i=>cached.includes(i))){const c=$("wChk");if(c)c.remove();return}
+    paintWallet(a,ids)}
+  catch(e){if(cached.length){const c=$("wChk");if(c)c.remove();return}
+    $("mRes").innerHTML=`<span style="color:#e5484d">Couldn't read that wallet right now. Try again in a minute.</span><div class="sub">${String(e.message||e).slice(0,140)}</div>`}}
+function paintWallet(a,ids){toWall();
+    if(T&&T.owners)for(const id of ids)T.owners[id]=a;
     MINE=new Set(ids);MATCH=ids.length?MINE:null;draw();
     const q=new URLSearchParams(location.search);q.set("w",a);history.replaceState(null,"","?"+q.toString());
     $("mRes").innerHTML=ids.length
@@ -432,7 +442,6 @@ async function showWallet(raw){let a=(raw||"").trim().toLowerCase();if(!a.starts
     document.querySelectorAll("#mRes .ids button").forEach(b=>b.onclick=()=>find(Number(b.dataset.id)));
     const rk=rankOf(a);if(rk&&rk>TOPN)TOPN=Math.ceil(rk/50)*50;showTop();
     if(ids.length===1)find(ids[0]);else if(ids.length)fit()}
-  catch(e){$("mRes").innerHTML=`<span style="color:#e5484d">Couldn't read that wallet right now. Try again in a minute.</span><div class="sub">${String(e.message||e).slice(0,140)}</div>`}}
 $("mineBtn").onclick=e=>{e.stopPropagation();$("panel").classList.remove("on");$("mine").classList.toggle("on");if($("mine").classList.contains("on"))$("wAddr").focus()};
 $("wGo").onclick=()=>showWallet($("wAddr").value);
 $("wAddr").addEventListener("keydown",e=>{if(e.key==="Enter")showWallet($("wAddr").value)});
