@@ -122,12 +122,13 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
     <button id="rnd" title="Random Joker">🎲</button>
     <button id="mineBtn" title="See which Jokers a wallet holds">👛 My Jokers</button>
     <button id="filt" hidden>🎛️ Filter</button>
+    <a href="jj_history.html" title="The Jolly Joker story"><button type="button">📜 History</button></a>
     <button id="fit" title="See the whole wall">⤢</button>
   </div>
 </header>
 <div id="tip" hidden></div>
 <div id="jotd" hidden><img id="jImg" alt=""><div><b>JOKER OF THE DAY</b><span id="jTxt"></span></div></div>
-<div id="panel"><button id="trades" hidden style="margin:0 0 6px;width:100%;background:#123d22;border-color:#22c55e;color:#bff5cf">🟢 Open to trades</button><button id="forsale" hidden style="margin:0 0 6px;width:100%;background:#123d22;border-color:#22c55e;color:#bff5cf">💲 For sale</button><button id="clear" style="margin:0 0 4px;width:100%;font-size:11px;letter-spacing:1px;opacity:.75">CLEAR FILTERS</button><div id="sels"></div><div id="match"></div></div>
+<div id="panel"><button id="trades" hidden style="margin:0 0 6px;width:100%;background:#123d22;border-color:#22c55e;color:#bff5cf">🟢 Open to trades</button><button id="forsale" hidden style="margin:0 0 6px;width:100%;background:#123d22;border-color:#22c55e;color:#bff5cf">💲 For sale</button><button id="goatsBtn" style="margin:0 0 6px;width:100%;background:#3a2c06;border-color:#f2c94c;color:#ffe9a3">🐐 Golden Goats (16)</button><button id="teamBtn" hidden style="margin:0 0 6px;width:100%;background:#3a0b1c;border-color:#ff2d6f;color:#ffc2d4">🔴 Team Vault</button><button id="clear" style="margin:0 0 4px;width:100%;font-size:11px;letter-spacing:1px;opacity:.75">CLEAR FILTERS</button><div id="sels"></div><div id="match"></div></div>
 <div id="mine">
   <b>👛 Find my Jokers</b>
   <div class="sub">Paste a Flow / Dapper wallet address (starts with 0x). Read-only: nothing to connect or sign.</div>
@@ -146,7 +147,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
   <p class="sub" style="margin:8px 0 0">Tap outside to close</p>
 </div></div>
 <div id="claimCard" hidden title="Jokers whose holders linked their X"></div>
-<footer>Built for the Jolly Joker Sports Society community by @VC15Tracker · ⭐ = holders who shared their X · 🟢 = open to trades · We'll never DM you first or ask you to connect a wallet.</footer>
+<footer>Built for the Jolly Joker Sports Society community by @VC15Tracker · ⭐ = holders who shared their X · 🟢 = open to trades · 🐐 gold = Golden Goats · 🔴 red = Team Vault · We'll never DM you first or ask you to connect a wallet.</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), cv=$("c"), ctx=cv.getContext("2d");
@@ -162,6 +163,10 @@ function draw(){if(!D)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#0
       r0=Math.max(0,Math.floor(-oy/t)),r1=Math.floor((innerHeight-oy)/t);
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const id=D.ids[r*D.cols+c];if(id==null)continue;
       const im=hiRes(id);if(im&&im.complete&&im.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(im,ox+c*t,oy+r*t,t,t)}}}
+  if(TEAM.size&&t>=3)glow(TEAM,"#ff2d6f",Math.max(4,t*.35),Math.max(1,t*.06),t);
+  if(t>=2){glow(GOATS,"#ffd54a",Math.max(6,t*.6),Math.max(1.2,t*.08),t);
+    if(t>=10){ctx.save();ctx.lineWidth=Math.max(.6,t*.025);ctx.strokeStyle="#fff7d1";for(const id of GOATS){const p=pos[id];if(p)ctx.strokeRect(ox+p[0]*s+t*.1,oy+p[1]*s+t*.1,t*.8,t*.8)}ctx.restore()}
+    if(t>=28){ctx.font=`${Math.round(t*.22)}px sans-serif`;ctx.textAlign="left";ctx.textBaseline="bottom";for(const id of GOATS){const p=pos[id];if(p)ctx.fillText("🐐",ox+p[0]*s+t*.06,oy+p[1]*s+t*.96)}}}
   if(M){ctx.lineWidth=Math.max(1.5,t*.05);ctx.strokeStyle="#f2c94c";for(const id of Object.keys(M)){const p=pos[id];if(p)ctx.strokeRect(ox+p[0]*s,oy+p[1]*s,t,t)}}
   if(M&&t>=14){const w=Math.max(14,t*.3),h=w*.56;
     for(const id of Object.keys(M)){const p=prof(id);if(!p)continue;const q=pos[id];if(!q)continue;const on=trading(id),x=ox+q[0]*s+t-w-3,y=oy+q[1]*s+3;
@@ -182,7 +187,14 @@ function hiRes(id){let im=HI.get(id);if(im)return im;
   im=new Image();HI.set(id,im);QUEUE.push([im,id]);pump();return im}
 function pump(){while(loading<12&&QUEUE.length){const[im,id]=QUEUE.shift();if(!HI.has(id))continue;loading++;
   im.onload=im.onerror=()=>{loading--;pump();clearTimeout(pump.t);pump.t=setTimeout(draw,60)};im.src=full(id)}}
-let CLAIM=false,SALE=false,TRADE=false,PRO={};
+let CLAIM=false,SALE=false,TRADE=false,PRO={},SP=null;
+const GOATS=new Set([716,760,1122,1370,1629,1922,2493,3561,3606,3995,4265,4506,4513,4561,4770,4926]),TEAMW="0x699bf284101a76f1";
+let TEAM=new Set();
+function teamSet(){if(!OWN)return;TEAM=new Set(Object.entries(OWN.owners).filter(([k,v])=>String(v).toLowerCase()===TEAMW).map(([k])=>Number(k)));
+  $("teamBtn").hidden=!TEAM.size;spBtns()}
+function spBtns(){$("goatsBtn").textContent=`🐐 Golden Goats (${GOATS.size})${SP==="goat"?" ✓":""}`;$("teamBtn").textContent=`🔴 Team Vault (${TEAM.size})${SP==="team"?" ✓":""}`}
+function glow(set,col,blur,lw,t){ctx.save();ctx.shadowColor=col;ctx.shadowBlur=blur;ctx.lineWidth=lw;ctx.strokeStyle=col;
+  for(const id of set){const p=pos[id];if(p)ctx.strokeRect(ox+p[0]*s+lw/2,oy+p[1]*s+lw/2,t-lw,t-lw)}ctx.restore()}
 // ---- profiles (jj_profiles.json, keyed by X handle). Everything is checked and escaped: no outside links, no HTML.
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const okX=h=>/^[A-Za-z0-9_]{1,15}$/.test(h||"");
@@ -199,9 +211,14 @@ function dealBtns(){if(!M)return;const ids=Object.keys(M);const nt=ids.filter(tr
   $("forsale").hidden=!ns;$("forsale").textContent=`💲 For sale (${ns})${SALE?" ✓":""}`}
 const saleBtn=dealBtns;
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#forsale,#trades");if(!b)return;e.stopPropagation();
-  const isT=b.id==="trades";if(isT){TRADE=!TRADE;SALE=false}else{SALE=!SALE;TRADE=false}
+  SP=null;spBtns();const isT=b.id==="trades";if(isT){TRADE=!TRADE;SALE=false}else{SALE=!SALE;TRADE=false}
   const on=TRADE||SALE,f=TRADE?trading:price;MATCH=on?new Set(Object.keys(M).filter(f).map(Number)):null;
   $("match").textContent=on?`${MATCH.size} Jokers ${TRADE?"open to trades":"for sale"}`:"";dealBtns();draw()},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#goatsBtn,#teamBtn");if(!b)return;e.stopPropagation();
+  const k=b.id==="goatsBtn"?"goat":"team";SP=SP===k?null:k;TRADE=SALE=false;
+  MATCH=SP?new Set(SP==="goat"?GOATS:TEAM):null;
+  $("match").textContent=SP?(SP==="goat"?"🐐 The 16 Golden Goats":`🔴 ${TEAM.size} Jokers in the Team Vault`):"";
+  spBtns();if(M)dealBtns();if(SP)fit();draw()},true);
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("#claimCard");if(!c)return;e.stopPropagation();CLAIM=!CLAIM;c.classList.toggle("on",CLAIM);claimBar();draw()},true);
 function claimBar(){if(!M)return;const n=Object.keys(M).length,h=new Set(Object.values(M).map(v=>v.x)).size,p=n/5000*100;
   const C=2*Math.PI*24,goals=[1,5,10,25,50,75,100],next=goals.find(g=>g>p)||100;
@@ -312,7 +329,7 @@ function applyF(){const act=Object.entries(F).filter(([k,v])=>v);if(!act.length)
   MATCH=new Set(D.ids.filter(id=>{const tr=T.traits[id];return tr&&act.every(([k,v])=>tr[k]===v)}));
   $("match").textContent=`${MATCH.size.toLocaleString()} Jokers match`;draw()}
 $("filt").onclick=e=>{e.stopPropagation();$("mine").classList.remove("on");$("panel").classList.toggle("on")};
-$("clear").onclick=()=>{F={};document.querySelectorAll("#sels select").forEach(x=>x.value="");chips();applyF()};
+$("clear").onclick=()=>{F={};SP=null;spBtns();document.querySelectorAll("#sels select").forEach(x=>x.value="");chips();applyF()};
 
 // ---------- Find my Jokers: read a wallet's Jokers straight from the Flow blockchain (read-only) ----------
 const FLOW="https://rest-mainnet.onflow.org/v1/scripts";
@@ -394,7 +411,7 @@ fetch("jj.json?t="+Date.now()).then(r=>r.json()).then(d=>{D=d;
     intro(J)};
   IMG.src="jj_wall.jpg?v="+d.built;
   fetch("jj_members.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(m=>{if(m){M=m;draw();claimBar();saleBtn()}}).catch(()=>{});
-  fetch("jj_owners.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(o=>{if(o&&o.owners){OWN=o;ownerStats();dealBtns();draw()}}).catch(()=>{});
+  fetch("jj_owners.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(o=>{if(o&&o.owners){OWN=o;ownerStats();dealBtns();teamSet();draw()}}).catch(()=>{});
   fetch("jj_profiles.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(p=>{if(p&&typeof p==="object"){PRO={};for(const[k,v]of Object.entries(p))if(okX(k)&&v&&typeof v==="object")PRO[k.toLowerCase()]=v;dealBtns();draw()}}).catch(()=>{});
   fetch("jj_traits.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(t=>{if(t&&t.traits){T=t;buildFilters()}}).catch(()=>{});
 }).catch(()=>{$("load").textContent="Couldn't load the wall. Try refreshing."});

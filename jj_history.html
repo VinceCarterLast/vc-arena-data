@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jolly Joker History · VC15 Tracker</title>
+<meta name="description" content="The story of the Jolly Joker Sports Society: from the first Community Partners in 2022 to the 2023 sell-out and beyond.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0c12;--card:#151826;--line:#262b3d;--gold:#f2c94c;--purple:#8b5cf6;--green:#3ee07f;--muted:#9aa0b4}
+*{box-sizing:border-box;margin:0}
+html{background:#0b0c12}body{background:radial-gradient(ellipse 1400px 900px at 15% 0%,#2a1d4a 0%,#12131c 55%,#0b0c12 100%) no-repeat #0b0c12;min-height:100vh;color:#fff;font-family:Barlow,sans-serif;line-height:1.5}
+a{color:var(--gold);font-weight:800;text-decoration:none}a:hover{text-decoration:underline}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--line);background:#0b0c12cc;position:sticky;top:0;z-index:5;backdrop-filter:blur(6px)}
+header .home,header .wall{font:800 14px Barlow;color:#fff;border:1px solid var(--line);background:var(--card);padding:8px 12px;border-radius:10px}
+header .home b{color:var(--gold)}header .wall{margin-left:auto;border-color:var(--purple)}
+header h1{font:400 30px Bangers;letter-spacing:1.5px}header h1 span{color:var(--gold)}
+main{max-width:1060px;margin:0 auto;padding:30px 20px 60px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:26px;align-items:center;margin-bottom:40px}
+.hero h2{font:400 58px/1 Bangers;letter-spacing:2px}.hero h2 em{font-style:normal;color:var(--gold)}
+.hero p{color:#d6d9e6;font-size:18px;margin-top:12px}
+.mosaic{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mosaic img{width:100%;border-radius:12px;border:2px solid #c9a24a;box-shadow:0 0 18px #c9a24a44;background:#000;aspect-ratio:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 46px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.stat b{display:block;font:400 40px/1 Bangers;letter-spacing:1px;color:var(--gold)}.stat span{font:800 12px Barlow;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+h3{font:400 36px Bangers;letter-spacing:1.5px;margin:0 0 6px}h3 em{font-style:normal;color:var(--gold)}
+.lead{color:var(--muted);margin-bottom:18px}
+section{margin-bottom:52px}
+.founders{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.f img{width:100%;aspect-ratio:1;border-radius:12px;border:2px solid var(--purple);background:#000}
+.f .ph{width:100%;aspect-ratio:1;border-radius:12px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font:400 54px Bangers;color:#3a3f52}
+.f b{display:block;font:800 19px Barlow;margin-top:10px}.f .r{font-size:13px;color:var(--muted)}.f .n{font-size:13px;color:#c4b5fd;margin-top:4px}
+.f .j{display:inline-block;margin-top:8px;font:800 12px Barlow;background:#221c3a;border-radius:20px;padding:3px 10px;color:#e9ddff}
+.tl{position:relative;padding-left:34px}
+.tl:before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:3px;background:linear-gradient(#8b5cf6,#f2c94c);border-radius:3px}
+.yr{font:400 30px Bangers;letter-spacing:1px;color:var(--gold);margin:22px 0 8px -34px;padding-left:34px}
+.ev{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0}
+.ev:before{content:"";position:absolute;left:-29px;top:16px;width:13px;height:13px;border-radius:50%;background:var(--c,#8b5cf6);box-shadow:0 0 0 4px #0b0c12}
+.ev .d{font:800 12px Barlow;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.ev .t{font:800 19px Barlow;margin:2px 0}.ev p{color:#d6d9e6;font-size:15px}
+.ev .tag{float:right;font:800 11px Barlow;letter-spacing:1px;text-transform:uppercase;color:var(--c);border:1px solid var(--c);border-radius:20px;padding:1px 9px}
+.ev.big{border-color:#c9a24a;box-shadow:0 0 22px #c9a24a33}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.filters button{padding:7px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:#fff;font:800 13px Barlow;cursor:pointer}
+.filters button.on{background:var(--purple);border-color:var(--purple)}
+.goats{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.goats a{display:block;position:relative}
+.goats img{width:100%;aspect-ratio:1;border-radius:12px;border:3px solid #f2c94c;box-shadow:0 0 16px #f2c94c66;background:#000;animation:shim 3s ease-in-out infinite}
+.goats span{position:absolute;left:6px;bottom:6px;font:800 11px Barlow;background:#000b;border-radius:8px;padding:1px 6px;color:#ffe9a8}
+@keyframes shim{50%{box-shadow:0 0 26px #f2c94ccc}}
+.rm{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.rmi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rmi b{display:block;font:800 17px Barlow;margin:4px 0}.rmi p{font-size:14px;color:#d6d9e6}
+.st{font:800 12px Barlow;letter-spacing:1px;text-transform:uppercase}
+.st.done{color:var(--green)}.st.unknown{color:var(--gold)}
+.otm{background:var(--card);border:1px solid #6d28d9;border-radius:16px;padding:18px 20px;box-shadow:0 0 24px #6d28d933}.otm p{color:#d6d9e6;margin:0 0 10px}.otm .life{background:#1d1533;border-left:4px solid #c084fc;border-radius:10px;padding:10px 14px}.otm q{display:block;font-style:italic;color:#e9ddff;margin-top:12px}.otm q:before,.otm q:after{content:""}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--muted);font-size:13px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.hero h2{font-size:44px}.stats{grid-template-columns:repeat(2,1fr)}.founders{grid-template-columns:repeat(2,1fr)}.goats{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<header>
+  <a class="home" href="./">← VC15 <b>TRACKER</b></a>
+  <h1><span>JOLLY</span> JOKER HISTORY</h1>
+  <a class="wall" href="jj.html">🃏 See the Joker Wall</a>
+</header>
+<main>
+<div class="hero">
+  <div>
+    <h2>5,000 JOKERS.<br><em>ONE SPORTS SOCIETY.</em></h2>
+    <p>The Jolly Joker Sports Society (#JJSS) is a collection of 5,000 Jolly Jokers on the Flow blockchain, created by Own the Moment (OTM) for Web3 sports communities. This is its story, told through its own posts.</p>
+  </div>
+  <div class="mosaic" id="mosaic"></div>
+</div>
+<div class="stats">
+  <div class="stat"><b>5,000</b><span>Jolly Jokers</span></div>
+  <div class="stat"><b>$299</b><span>Mint price · Oct 2022</span></div>
+  <div class="stat"><b>15 Mar 2023</b><span>Officially sold out</span></div>
+  <div class="stat"><b>2,000+</b><span>Unique holders · Feb 2024</span></div>
+</div>
+
+<section id="otmSec" hidden>
+  <h3>CREATED BY <em>OWN THE MOMENT</em></h3>
+  <div class="otm" id="otm"></div>
+</section>
+
+<section>
+  <h3>THE <em>FOUNDERS</em></h3>
+  <div class="lead">The team behind Own the Moment and the Jolly Jokers.</div>
+  <div class="founders" id="founders"></div>
+</section>
+
+<section>
+  <h3>THE <em>TIMELINE</em></h3>
+  <div class="filters" id="filters"></div>
+  <div class="tl" id="tl"></div>
+</section>
+
+<section>
+  <h3>THE 16 <em>GOLDEN GOATS</em></h3>
+  <div class="lead">Revealed 10 Aug 2022. Gold skin and the golden goat necklace, each one a tribute to a sports legend. Tap one to find it on the wall.</div>
+  <div class="goats" id="goats"></div>
+</section>
+
+<section>
+  <h3>THE ORIGINAL <em>ROADMAP</em></h3>
+  <div class="lead">From the first Jolly Jokers website, which has since been taken down.</div>
+  <div class="rm" id="rm"></div>
+  <div class="note">Saved from the original site by the community. ✅ and ❓ are the community's reading of each goal, not an official status.</div>
+</section>
+</main>
+<footer>Built for the Jolly Joker Sports Society community by <a href="https://x.com/VC15Tracker" target="_blank" rel="noopener">@VC15Tracker</a> · Sources: <a href="https://x.com/jollyjokersnft" target="_blank" rel="noopener">@jollyjokersnft</a> posts · Know a moment we missed? Tell us on X.</footer>
+<script>
+const BASE="https://jollyjokers.s3.us-east-1.amazonaws.com/";
+const GOATS=[716,760,1122,1370,1629,1922,2493,3561,3606,3995,4265,4506,4513,4561,4770,4926];
+const TAGS={mint:["Mint","#f2c94c"],partners:["Partners","#60a5fa"],community:["Community","#a78bfa"],goats:["Golden Goats","#fbbf24"],tools:["Tools","#3ee07f"],otm:["OTM","#c084fc"]};
+const BIG=new Set(["Own the Moment begins","Goodbye, Own the Moment","Public mint is live","OFFICIALLY SOLD OUT","The 16 Golden Goats revealed","2,000th unique holder","Mint details: $299"]);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const img=id=>BASE+id+".png";
+const fmt=d=>new Date(d+"T12:00").toLocaleDateString("en-CA",{day:"numeric",month:"short",year:"numeric"});
+document.getElementById("mosaic").innerHTML=[716,1122,1629,2493,3561,3995,4513,4926].map(i=>`<img src="${img(i)}" alt="Golden Goat #${i}" loading="lazy">`).join("");
+document.getElementById("goats").innerHTML=GOATS.map(i=>`<a href="jj.html#${i}"><img src="${img(i)}" alt="Golden Goat #${i}" loading="lazy"><span>#${i}</span></a>`).join("");
+let H=null,TAG="all";
+function draw(){
+  const ev=H.events.filter(e=>TAG==="all"||e.tag===TAG);let yr="",out="";
+  for(const e of ev){const y=e.date.slice(0,4);if(y!==yr){yr=y;out+=`<div class="yr">${y}</div>`}
+    const [lab,col]=TAGS[e.tag]||["",""];
+    out+=`<div class="ev${BIG.has(e.title)?" big":""}" style="--c:${col}"><span class="tag">${esc(lab)}</span><div class="d">${fmt(e.date)}</div><div class="t">${esc(e.title)}</div><p>${esc(e.text)}</p></div>`}
+  document.getElementById("tl").innerHTML=out}
+fetch("jj_history.json?t="+Date.now()).then(r=>r.json()).then(h=>{
+  H=h;
+  document.getElementById("filters").innerHTML=[["all","All"]].concat(Object.entries(TAGS).map(([k,v])=>[k,v[0]])).map(([k,l])=>`<button data-t="${k}" class="${k==="all"?"on":""}">${esc(l)}</button>`).join("");
+  document.getElementById("filters").onclick=e=>{const b=e.target.closest("button");if(!b)return;TAG=b.dataset.t;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));draw()};
+  draw();
+  document.getElementById("founders").innerHTML=(h.founders||[]).map(f=>{
+    const ok=!!f.joker;
+    return `<div class="f">${ok?`<a href="jj.html#${f.joker}"><img src="${img(f.joker)}" alt="Jolly Joker #${f.joker}"></a>`:`<div class="ph">🃏</div>`}
+      <b>${esc(f.name)}</b><div class="r">${esc(f.role)}</div>${f.now?`<div class="n">Now: ${esc(f.now)}</div>`:""}
+      ${f.x?`<a href="https://x.com/${encodeURIComponent(f.x)}" target="_blank" rel="noopener">@${esc(f.x)}</a>`:""}
+      ${ok?`<div><span class="j">Jolly Joker #${f.joker}</span></div>`:""}</div>`}).join("");
+  if(h.otm){document.getElementById("otmSec").hidden=false;
+    document.getElementById("otm").innerHTML=`<p>${esc(h.otm.summary)} <a href="https://x.com/${encodeURIComponent(h.otm.x)}" target="_blank" rel="noopener">@${esc(h.otm.x)}</a></p>
+      <div class="life"><b>🎟️ Lifetime membership:</b> ${esc(h.otm.lifetime)}</div><q>“${esc(h.otm.farewell)}”</q>`}
+  const rm=(h.roadmap&&h.roadmap.items)||[];
+  document.getElementById("rm").innerHTML=rm.map(i=>`<div class="rmi"><span class="st ${i.status}">${i.status==="done"?"✅ Done":"❓ Unknown"}</span><b>${esc(i.name)}</b><p>${esc(i.text)}</p></div>`).join("");
+}).catch(()=>{document.getElementById("tl").textContent="History is loading. Refresh in a moment."});
+</script>
+</body></html>
