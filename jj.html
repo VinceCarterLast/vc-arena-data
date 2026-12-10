@@ -299,11 +299,15 @@ cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(
 cv.addEventListener("pointermove",e=>{
   if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/pinch.d);pinch.d=d;moved=99;return}
+  if(e.pointerType==="mouse"&&!e.buttons&&(drag||pinch)){endDrag(e);return}
   if(drag){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);ox+=dx;oy+=dy;drag=[e.clientX,e.clientY];draw();return}
   const id=at(e.clientX,e.clientY),t=$("tip");if(id==null||e.pointerType!=="mouse"){t.hidden=true;return}
   t.hidden=false;t.textContent="Jolly Joker #"+id;t.style.left=(e.clientX+12)+"px";t.style.top=(e.clientY+12)+"px"});
 cv.addEventListener("pointerup",e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;cv.classList.remove("drag");
   if(drag&&moved<6){const id=at(e.clientX,e.clientY);if(id!=null){hi=id;draw();open(id)}}drag=null});
+function endDrag(e){pts.delete(e.pointerId);if(e.pointerType==="mouse")pts.clear();if(pts.size<2)pinch=null;drag=null;cv.classList.remove("drag")}   // never leave the hand stuck
+cv.addEventListener("pointercancel",endDrag);cv.addEventListener("lostpointercapture",endDrag);
+addEventListener("blur",()=>{pts.clear();pinch=null;drag=null;cv.classList.remove("drag")});
 cv.addEventListener("pointerleave",()=>$("tip").hidden=true);
 cv.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
 $("modal").onclick=e=>{if(e.target.id==="modal"){$("modal").classList.remove("on");history.replaceState(null,"",location.pathname)}};
@@ -442,8 +446,10 @@ const ray=new THREE.Raycaster(),m=new THREE.Vector2();
 function pick(x,y){m.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(m,cam);const h=ray.intersectObject(cube,false)[0];if(!h)return null;
   const f=h.face.materialIndex,c=Math.min(N-1,Math.floor(h.uv.x*N)),r=Math.min(N-1,Math.floor((1-h.uv.y)*N));return window.JJ.D.ids[f*N*N+r*N+c]??null}
 box.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];moved=0;idle=Date.now();box.setPointerCapture(e.pointerId);box.style.cursor="grabbing"});
-box.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);
+box.addEventListener("pointermove",e=>{if(!drag)return;if(e.pointerType==="mouse"&&!e.buttons){cubeEnd();return}const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);
   cube.rotation.y+=dx*.008;cube.rotation.x+=dy*.008;drag=[e.clientX,e.clientY];idle=Date.now()});
+const cubeEnd=()=>{drag=null;idle=Date.now();box.style.cursor="grab"};
+box.addEventListener("pointercancel",cubeEnd);box.addEventListener("lostpointercapture",cubeEnd);
 box.addEventListener("pointerup",e=>{if(drag&&moved<6){const id=pick(e.clientX,e.clientY);if(id!=null)window.JJ.open(id)}drag=null;idle=Date.now();box.style.cursor="grab"});
 box.addEventListener("wheel",e=>{e.preventDefault();cam.position.z=Math.min(7,Math.max(1.6,cam.position.z*Math.exp(e.deltaY*.001)))},{passive:false});
 let pinch=null;box.addEventListener("touchmove",e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
