@@ -138,6 +138,34 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
 @media (max-width:560px){.pp .pb{grid-template-columns:118px 1fr;gap:12px;padding:12px}.pp .pb img{width:118px;height:118px}.pp .sig{font-size:14px}.pp h2{font-size:20px}.pp .f{grid-template-columns:1fr;gap:4px}.pp .f>.w{grid-column:auto}.pp .f span{font-size:12.5px}.pp .ph{font-size:10px;letter-spacing:1.5px;padding:9px 12px;white-space:nowrap}.pp .mrz{font-size:9.5px;letter-spacing:.5px}}
 .pp .fold{height:26px;margin:4px 0 14px;position:relative;background:linear-gradient(180deg,transparent,#0000001a 45%,#00000030 50%,#ffffff55 54%,transparent)}
 .pp .fold:after{content:"";position:absolute;left:12px;right:12px;top:50%;border-top:2px dashed #c9a24a88}
+.pill{display:inline-block;width:max-content;border-radius:999px;padding:3px 12px;font:800 13px Barlow,sans-serif!important;letter-spacing:.5px;text-transform:uppercase;border:2px solid}
+.pill.on{background:#dcfce7;color:#15803d;border-color:#22c55e}.pill.keep{background:#fdf2d0;color:#8a5a00;border-color:#d4a017}.pill.off{background:#eeeae0;color:#6b6450;border-color:#cfc6ad}
+
+/* watermark + hologram + visa stamps */
+.pp .pb{overflow:hidden}
+.pp .pb:before{content:"";position:absolute;right:-60px;top:-40px;width:420px;height:420px;border-radius:50%;opacity:.35;pointer-events:none;
+ background:repeating-conic-gradient(from 0deg,#c9a24a22 0 4deg,transparent 4deg 8deg),repeating-radial-gradient(circle,#5b2bbf18 0 2px,transparent 2px 9px)}
+.pp .pb img.ghost{width:92px;height:92px;border:0;box-shadow:none;border-radius:50%}
+.pp .sec2{display:flex;align-items:center;justify-content:space-around;margin-top:14px}
+.pp .ghost{width:110px;height:110px;object-fit:cover;filter:grayscale(1) contrast(.9);opacity:.28;mix-blend-mode:multiply;border-radius:50%;pointer-events:none;
+ -webkit-mask:radial-gradient(circle,#000 55%,transparent 72%);mask:radial-gradient(circle,#000 55%,transparent 72%)}
+.pp .holo{width:58px;height:58px;flex:none;border-radius:50%;pointer-events:none;opacity:.75;
+ background:conic-gradient(#ffd6f5,#c7f9ff,#e0ffd1,#fff3c4,#e2d1ff,#ffd6f5);box-shadow:inset 0 0 0 2px #ffffffaa,0 0 0 1px #c9a24a55;display:flex;align-items:center;justify-content:center;animation:holo 6s linear infinite}
+.pp .holo span{font:900 18px Barlow,sans-serif;color:#ffffffcc;text-shadow:0 0 2px #0003;letter-spacing:1px}
+@keyframes holo{to{filter:hue-rotate(360deg)}}
+.pp .visa{margin:0 16px 14px}
+.pp .visa>b{display:block;font:700 10.5px Barlow;letter-spacing:2px;color:#8a7b57;text-transform:uppercase;margin-bottom:6px}
+.pp .stamps{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center;padding:6px 4px}
+.pp .vs{color:var(--c);border:3px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:.9;
+ padding:6px 12px;line-height:1.05;mix-blend-mode:multiply;position:relative;filter:url(#ink)}
+.pp .vs:after{content:"";position:absolute;inset:3px;border:1.5px solid var(--c);border-radius:inherit;opacity:.7}
+.pp .vs i{font:900 15px Barlow,sans-serif;font-style:normal;letter-spacing:1.5px}
+.pp .vs u{font:700 9.5px Barlow,sans-serif;text-decoration:none;letter-spacing:1.5px;margin-top:2px}
+.pp .vs s{font:800 10px ui-monospace,Menlo,monospace;text-decoration:none;margin-top:2px}
+.pp .vs.circle{width:108px;height:108px;border-radius:50%;padding:0 10px;box-sizing:border-box}.pp .vs.circle i{font-size:13px}
+.pp .vs.oval{min-width:130px;height:74px;border-radius:50%}
+.pp .vs.rect{border-radius:6px;min-width:120px}
+@media (max-width:560px){.pp .ghost,.pp .holo{display:none}.pp .vs.circle{width:96px;height:96px}.pp .vs i{font-size:13px}.pp .vs.circle i{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -179,7 +207,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
   <p class="sub" style="margin:8px 0 0">Tap outside to close</p>
 </div></div>
 <div id="claimCard" hidden title="Jokers whose holders linked their X"></div>
-<footer>Built for the Jolly Joker Sports Society community by @VC15Tracker · ⭐ = holders who shared their X · 🟢 = open to trades · 🐐 gold = Golden Goats · 🔴 red = Team Vault · We'll never DM you first or ask you to connect a wallet.</footer>
+<footer>Built for the Jolly Joker Sports Society community by @VC15Tracker · ⭐ = holders who shared their X · 🟢 = open to trades · 🔒 = keeper · 🐐 gold = Golden Goats · 🔴 red = Team Vault · We'll never DM you first or ask you to connect a wallet.</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), cv=$("c"), ctx=cv.getContext("2d");
@@ -202,9 +230,9 @@ function drawNow(){if(!D)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=
     if(t>=28){ctx.font=`${Math.round(t*.22)}px sans-serif`;ctx.textAlign="left";ctx.textBaseline="bottom";for(const id of GOATS){const p=pos[id];if(p)ctx.fillText("🐐",ox+p[0]*s+t*.06,oy+p[1]*s+t*.96)}}}
   if(M){ctx.lineWidth=Math.max(1.5,t*.05);ctx.strokeStyle="#f2c94c";for(const id of Object.keys(M)){const p=pos[id];if(p)ctx.strokeRect(ox+p[0]*s,oy+p[1]*s,t,t)}}
   if(M&&t>=14){const w=Math.max(14,t*.3),h=w*.56;
-    for(const id of Object.keys(M)){const p=prof(id);if(!p)continue;const q=pos[id];if(!q)continue;const on=trading(id),x=ox+q[0]*s+t-w-3,y=oy+q[1]*s+3;
-      ctx.save();ctx.shadowColor=on?"#22c55e":"#000";ctx.shadowBlur=on?8:2;ctx.fillStyle=on?"#22c55e":"#3a3f52";
-      ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fill();ctx.restore();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(on?x+w-h/2:x+h/2,y+h/2,h*.38,0,7);ctx.fill();
+    for(const id of Object.keys(M)){const p=prof(id);if(!p)continue;const q=pos[id];if(!q)continue;const on=trading(id),kp=keep(id,p),r=Math.max(5,t*.07),cx=ox+q[0]*s+t-r-5,cy=oy+q[1]*s+r+5,x=cx-r,y=cy-r,h=2*r;
+      if(on){ctx.save();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(cx,cy,r+2,0,7);ctx.fill();ctx.fillStyle="#22c55e";ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();ctx.restore()}
+      else if(kp&&t>=24){ctx.save();ctx.font=`${Math.round(r*2.2)}px sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("🔒",cx,cy+1);ctx.restore()}
       if(price(id)&&t>=40){const r=h*.55;ctx.fillStyle="#f2c94c";ctx.beginPath();ctx.arc(x-r-3,y+h/2,r,0,7);ctx.fill();ctx.fillStyle="#1a1205";ctx.font=`900 ${Math.round(r*1.5)}px Barlow,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("$",x-r-3,y+h/2+.5)}}}
   if(CLAIM&&M){ctx.fillStyle="rgba(8,9,14,.8)";for(const id of D.ids)if(!M[id]){const[x,y]=pos[id];ctx.fillRect(ox+x*s,oy+y*s,t+.5,t+.5)}
     ctx.save();ctx.shadowColor="#f2c94c";ctx.shadowBlur=Math.max(8,t*.5);ctx.lineWidth=Math.max(2,t*.07);ctx.strokeStyle="#f2c94c";
@@ -288,23 +316,37 @@ function open(id){const tr=T&&T.traits[id],ow=(OWN&&OWN.owners[id])||(T&&T.owner
     $("mX").innerHTML=`<span class="sub">Own this Joker? DM <a href="https://x.com/VC15Tracker" target="_blank" rel="noopener" onclick="event.stopPropagation()">@VC15Tracker</a> on X to claim it and get your Joker passport.</span>`;
     $("mImg").src=full(id);$("mTitle").textContent="Jolly Joker #"+id}
   $("copy").textContent="🔗 Copy link to this Joker";history.replaceState(null,"","#"+id);$("modal").classList.add("on")}
+function visas(id,p,trd,pr,ver,rk,tr){   // entry stamps on the second page, earned from real data
+  const d=p&&p.u?new Date(p.u+"T12:00"):null,ds=d?d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase():"",L=[];
+  L.push(["circle","#5b2bbf","OWN THE MOMENT","LIFETIME MEMBER","EST. 2022"]);
+  if(p)L.push(["rect","#1d4ed8","CLAIMED","JOKER PASSPORT",ds||"VC15 TRACKER"]);
+  if(ver)L.push(["oval","#0f766e","VERIFIED","WALLET MATCH","ON-CHAIN"]);
+  if(GOATS.has(Number(id)))L.push(["circle","#b8860b","GOLDEN GOAT","1 OF 16","🐐"]);
+  if(TEAM.has(Number(id)))L.push(["rect","#be123c","TEAM VAULT","JOLLY JOKER TEAM",""]);
+  if(tr&&tr.Skin==="Gold"&&!GOATS.has(Number(id)))L.push(["oval","#b8860b","GOLD SKIN","RARE TRAIT","✨"]);
+  if(rk&&rk<=25)L.push(["circle","#7c2d12","TOP HOLDER","RANK #"+rk,"JJSS"]);
+  if(trd)L.push(["rect","#15803d","OPEN FOR TRADES","DM ON X",ds]);
+  else if(keep(id,p))L.push(["oval","#8a5a00","KEEPER","NOT FOR TRADE","🔒"]);
+  if(pr)L.push(["rect","#15803d","FOR SALE","$"+pr.toLocaleString(),ds]);
+  const rot=i=>((id*37+i*53)%17)-8;
+  return `<div class="visa"><b>Stamps · Visas</b><div class="stamps">${L.map(([sh,c,a,b2,c3],i)=>`<div class="vs ${sh}" style="--c:${c};transform:rotate(${rot(i)}deg)"><i>${esc(a)}</i><u>${esc(b2)}</u>${c3?`<s>${esc(c3)}</s>`:""}</div>`).join("")}</div></div>`}
 function passport(id,m,tr,ow){const p=prof(id),x=m.x,nm=esc(m.n||x),mine=Object.keys(M).filter(k=>M[k].x===x).length,
     ok=p&&fresh(p),ver=verified(id,p),trd=trading(id),pr=price(id),rk=ow&&typeof rankOf==="function"?rankOf(ow.toLowerCase()):null,
     lnk=a=>`target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"`;
   let h=`<div class="ph">🃏 JOLLY JOKER REPUBLIC<i>PASSPORT · No. ${String(id).padStart(4,"0")}</i></div>
-  <div class="pb"><div class="pic"><img id="mImg" src="${esc(full(id))}" alt="Joker #${id}"><div class="sig">${nm}</div><small>Holder's signature</small></div><div>
+  <div class="pb"><div class="pic"><img id="mImg" src="${esc(full(id))}" alt="Joker #${id}"><div class="sig">${nm}</div><small>Holder's signature</small><div class="sec2"><img class="ghost" src="${esc(full(id))}" alt=""><div class="holo"><span>JJ</span></div></div></div><div>
    <h2 id="mTitle">Jolly Joker #${id}</h2>
    <div class="f"><div class="w"><b>Holder</b><span>${nm}</span></div>
     <div class="w"><b>X account</b><span><a href="https://x.com/${x}" ${lnk()}>@${x}</a></span></div>
     <div><b>Jokers</b><span>${mine} claimed${rk?` · Rank #${rk}`:""}</span></div>
     ${ow?`<div><b>Wallet</b><span><a href="https://www.flowscan.io/account/${esc(ow)}" ${lnk()}>${esc(short(ow))}</a>${ver?" ✅":""}</span></div>`:""}
-    ${p?`<div class="w"><b>Trades</b><span class="sw ${trd?"on":"off"}"><span class="tg"></span>${trd?"Open to trades":keep(id,p)?"Not trading this Joker":"Not trading right now"}</span></div>`:""}
+    ${p?`<div class="w"><b>Trades</b><span class="pill ${trd?"on":keep(id,p)?"keep":"off"}">${trd?"🟢 Open to trades":keep(id,p)?"🔒 Keeper · not for trade":"⚪ Not trading right now"}</span></div>`:""}
     ${p&&ok&&p.dm?`<div><b>DMs</b><span>Open on X</span></div>`:""}
     ${p&&p.u?`<div><b>Updated</b><span>${esc(new Date(p.u+"T12:00").toLocaleDateString("en-CA",{month:"short",day:"numeric",year:"numeric"}))}</span></div>`:""}
     <div><b>Membership</b><span>Lifetime</span></div>
     <div><b>Status</b><span>Valid ✅</span></div>
     <div class="w"><b>Issuing authority</b><span>VC15 Tracker · Jolly Joker Sports Society</span></div>
-   </div></div>${trd?`<div class="stamp">OPEN FOR TRADES</div>`:""}</div><div class="fold"></div>`;
+   </div></div></div><div class="fold"></div>${visas(id,p,trd,pr,ver,rk,tr)}`;
   if(p&&p.msg){const t=String(p.msg).replace(/https?:\/\/\S+|www\.\S+|\S+\.(com|io|xyz|net|org|gg|app)\S*/gi,"").slice(0,120).trim();
     if(t)h+=`<div class="sec"><b>Message</b><div class="msg">“${esc(t)}”</div></div>`}
   if(p&&p.fav&&/^\d{1,12}$/.test(String(p.fav.id||""))){const fid=String(p.fav.id);
@@ -312,7 +354,7 @@ function passport(id,m,tr,ow){const p=prof(id),x=m.x,nm=esc(m.n||x),mine=Object.
       <img src="https://assets.nbatopshot.com/media/${fid}/image?width=180" alt="" onerror="this.remove()"><span>${esc(String(p.fav.t||"View Moment").slice(0,70))}<small>View on NBA Top Shot ↗</small></span></a></div>`}
   if(trd||pr){h+=`<div class="sec deal"><b>Deals</b>${pr?`<div>💲 For sale: $${pr.toLocaleString()}</div>`:""}
     ${trd&&wantOf(id,p)?`<div>🔄 Will trade for a Moment with an ASP of about $${wantOf(id,p).toLocaleString()}</div>`:trd?`<div>🔄 Open to trade offers</div>`:""}
-    ${p.dm?`<a class="xbtn" href="https://x.com/${x}" ${lnk()}>Message @${x} on X</a>`:`<div style="font-weight:600;color:#9fb5a7">Reply to @${x} on X to start a deal.</div>`}</div>`}
+    ${p.dm?`<a class="xbtn" href="https://x.com/${x}" ${lnk()}>Message @${x} on X</a>`:`<a class="xbtn" href="https://x.com/intent/post?text=${encodeURIComponent("@"+x+" I'm interested in your Jolly Joker #"+id+" 🃏")}" ${lnk()}>Ask @${x} on X</a>`}</div>`}
   else if(p&&p.trade&&ok&&!ver)h+=`<div class="sec"><span class="warn">⚠️ Trade info hidden: this Joker isn't in the holder's verified wallet right now.</span></div>`;
   if(p&&(p.trade||p.sell))h+=`<div class="safe"><b>Stay safe:</b> always check you're talking to the real ${esc("@"+x)} linked here. Never send first, never share your seed phrase or passwords, and never click links sent in DMs. VC15 Tracker never DMs first and doesn't handle payments or trades.</div>`;
   if(tr)h+=`<div class="traits" id="mTraits">${Object.entries(tr).map(([k,v])=>`<span><b>${esc(k)}:</b> ${esc(v)}</span>`).join("")}</div>`;
@@ -503,5 +545,6 @@ addEventListener("resize",size);
 btn.onclick=()=>{if(!window.JJ||!window.JJ.ready())return;on=!on;box.style.display=on?"block":"none";wall.style.display=on?"none":"block";
   btn.textContent=on?"▦ Wall":"🧊 Cube";if(on){if(!ready)build();else{size();loop()}}};
 </script>
+<svg width="0" height="0" style="position:absolute"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 1.35"/><feComposite in="SourceGraphic" operator="in"/></filter></svg>
 </body>
 </html>
