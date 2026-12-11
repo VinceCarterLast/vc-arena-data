@@ -248,7 +248,7 @@ function hiRes(id){let im=HI.get(id);if(im)return im;
   im=new Image();HI.set(id,im);QUEUE.push([im,id]);pump();return im}
 function pump(){while(loading<12&&QUEUE.length){const[im,id]=QUEUE.shift();if(!HI.has(id))continue;loading++;
   im.onload=im.onerror=()=>{loading--;pump();clearTimeout(pump.t);pump.t=setTimeout(draw,60)};im.src=full(id)}}
-let CLAIM=false,SALE=false,TRADE=false,PRO={},SP=null;
+let CLAIM=false,SALE=false,TRADE=false,PRO={},SP=null,ARR=null;
 let GOATS=new Set();const GOAT_EXTRA=[716,760,1122,1370,1629,1822,3606,4265,4513,4586,4770];   // Golden Goats spotted by picture (traits not readable yet)
 const TEAMW="0x699bf284101a76f1";
 let TEAM=new Set();
@@ -317,9 +317,12 @@ function open(id){const tr=T&&T.traits[id],ow=(OWN&&OWN.owners[id])||(T&&T.owner
     $("mImg").src=full(id);$("mTitle").textContent="Jolly Joker #"+id}
   $("copy").textContent="🔗 Copy link to this Joker";history.replaceState(null,"","#"+id);$("modal").classList.add("on")}
 function visas(id,p,trd,pr,ver,rk,tr){   // entry stamps on the second page, earned from real data
-  const d=p&&p.u?new Date(p.u+"T12:00"):null,ds=d?d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase():"",L=[];
+  const fd=x=>x?new Date(x+"T12:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase():"",ds=fd(p&&p.u),cs=fd(p&&(p.c||p.u)),L=[];
   L.push(["circle","#5b2bbf","OWN THE MOMENT","LIFETIME MEMBER","EST. 2022"]);
-  if(p)L.push(["rect","#1d4ed8","CLAIMED","JOKER PASSPORT",ds||"VC15 TRACKER"]);
+  if(ARR){const a=ARR.arrived&&ARR.arrived[id],ow=String(OWN&&OWN.owners[id]||p&&p.w||"").toLowerCase();   // from the Flow blockchain
+    if(a&&(!ow||String(a.to||"").toLowerCase()===ow))L.push(["oval","#0e7490",a.d<"2023-03-16"?"EARLY HOLDER":"ENTRY","ARRIVED IN WALLET",fd(a.d)]);
+    else if(!a&&ARR.since)L.push(["oval","#0e7490","LONG-TIME HOLDER","HELD SINCE BEFORE",fd(ARR.since).slice(3)])}
+  if(p)L.push(["rect","#1d4ed8","CLAIMED","JOKER PASSPORT",cs||"VC15 TRACKER"]);
   if(ver)L.push(["oval","#0f766e","VERIFIED","WALLET MATCH","ON-CHAIN"]);
   if(GOATS.has(Number(id)))L.push(["circle","#b8860b","GOLDEN GOAT","1 OF 16","🐐"]);
   if(TEAM.has(Number(id)))L.push(["rect","#be123c","TEAM VAULT","JOLLY JOKER TEAM",""]);
@@ -503,6 +506,7 @@ fetch("jj.json?t="+Date.now()).then(r=>r.json()).then(d=>{D=d;
   IMG.src="jj_wall.jpg?v="+d.built;
   fetch("jj_members.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(m=>{if(m){M=m;draw();claimBar();saleBtn()}}).catch(()=>{});
   fetch("jj_owners.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(o=>{if(o&&o.owners){OWN=o;ownerStats();dealBtns();teamSet();draw()}}).catch(()=>{});
+  fetch("jj_arrivals.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(a=>{if(a&&a.arrived)ARR=a}).catch(()=>{});
   fetch("jj_profiles.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(p=>{if(p&&typeof p==="object"){PRO={};for(const[k,v]of Object.entries(p))if(okX(k)&&v&&typeof v==="object")PRO[k.toLowerCase()]=v;dealBtns();draw()}}).catch(()=>{});
   fetch("jj_traits.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(t=>{if(t&&t.traits){T=t;GOATS=new Set(Object.keys(t.traits).filter(k=>t.traits[k].Neckwear==="Golden Goat").map(Number).concat(GOAT_EXTRA));$("goatsBtn").hidden=!GOATS.size;spBtns();buildFilters();draw()}}).catch(()=>{});
 }).catch(()=>{$("load").textContent="Couldn't load the wall. Try refreshing."});
