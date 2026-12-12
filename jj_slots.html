@@ -133,31 +133,32 @@ Promise.all([j("jj.json"),j("jj_traits.json"),j("jj_owners.json")]).then(([d,t,o
 function payTable(){$("pay").innerHTML=SYM.map(s=>`<div class="pr"><i>${s.e}</i><div><b>${s.e}${s.e}${s.e} ${s.l}</b><span>${POOL[s.k].length.toLocaleString()} real Jokers</span></div><em>${s.p}×</em></div>`).join("")+
  `<div class="pr"><i>🐐</i><div><b>Any 2 Golden Goats</b><span>Two of the 16</span></div><em>5×</em></div>`}
 
-function cellHTML(id,k){const s=SYM.find(x=>x.k===k),[c,r]=POS[id]||[0,0];
+const full=id=>(D.custom&&D.custom[id])||D.base+id+".png";
+function cellHTML(id,k,sharp){const s=SYM.find(x=>x.k===k),[c,r]=POS[id]||[0,0];
  return `<div class="cell" style="background-image:url(jj_wall.jpg);background-size:${D.cols*100}% auto;background-position:${c/(D.cols-1)*100}% ${r/(Math.ceil(D.ids.length/D.cols)-1)*100}%">
- <span class="tag" style="color:${s.c};border-color:${s.c}66">${s.e} <span class="tl">${s.l} · </span>#${id}</span></div>`}
+ ${sharp?`<img src="${full(id)}" alt="" onerror="this.remove()">`:""}<span class="tag" style="color:${s.c};border-color:${s.c}66">${s.e} <span class="tl">${s.l} · </span>#${id}</span></div>`}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function roll(){let r=Math.random()*SYM.reduce((a,s)=>a+s.w,0);for(const s of SYM){if((r-=s.w)<0)return s.k}return"joker"}
 
+let LAST=[];
 function build(){const R=$("reels");R.querySelectorAll(".reel").forEach(e=>e.remove());
  for(let i=0;i<3;i++){const k=roll(),id=pick(POOL[k]);const el=document.createElement("div");el.className="reel";
-  el.innerHTML=`<div class="strip">${cellHTML(id,k)}</div>`;R.appendChild(el)}}
+  el.innerHTML=`<div class="strip">${cellHTML(id,k,true)}</div>`;LAST[i]=[id,k];R.appendChild(el)}}
 
 function spin(){if(busy||!D)return;if(chips<bet){chips+=500;$("msg").innerHTML="The house is jolly 🃏<small>Here are 500 free chips</small>";save();hud();return}
  busy=true;$("spin").disabled=true;$("share").style.display="none";chips-=bet;spins++;hud();$("msg").textContent="…";
  const res=[roll(),roll(),roll()].map(k=>({k,id:pick(POOL[k])}));
  document.querySelectorAll(".reel").forEach(e=>e.classList.remove("hit"));
  const reels=[...document.querySelectorAll(".reel")];let done=0;
- reels.forEach((el,i)=>{const n=18+i*8,strip=el.querySelector(".strip");let h="";
-  for(let j=0;j<n;j++){const k=roll();h+=cellHTML(pick(POOL[k]),k)}
-  h+=cellHTML(res[i].id,res[i].k);strip.innerHTML=h;strip.style.transition="none";strip.style.transform="translateY(0)";
+ reels.forEach((el,i)=>{const n=18+i*8,strip=el.querySelector(".strip");
+  // the last few Jokers before the stop use full-size pictures, so they stay sharp while the reel slows down
+  const seq=[LAST[i]];for(let j=1;j<n;j++){const k=roll();seq.push([pick(POOL[k]),k])}seq.push([res[i].id,res[i].k]);LAST[i]=[res[i].id,res[i].k];
+  seq.slice(-4).forEach(([id])=>{const im=new Image();im.src=full(id)});
+  strip.innerHTML=seq.map(([id,k],j)=>cellHTML(id,k,j===0||j>=seq.length-4)).join("");strip.style.transition="none";strip.style.transform="translateY(0)";
   const H=el.clientHeight;void strip.offsetHeight;
   strip.style.transition=`transform ${1.4+i*.55}s cubic-bezier(.12,.6,.18,1)`;strip.style.transform=`translateY(${-n*H}px)`;
   let ticks=0;const t=setInterval(()=>{tone(300+Math.random()*200,.03);if(++ticks>12+i*5)clearInterval(t)},90);
   strip.addEventListener("transitionend",()=>{clearInterval(t);tone(180,.08,"sine",.08);
-   // swap in the sharp full-size picture once the reel stops
-   strip.innerHTML=cellHTML(res[i].id,res[i].k);strip.style.transition="none";strip.style.transform="translateY(0)";
-   const img=new Image();img.onload=()=>{const c=strip.querySelector(".cell");if(c){c.style.backgroundImage="none";c.prepend(img)}};img.src=(D.custom&&D.custom[res[i].id])||D.base+res[i].id+".png";
    if(++done===3)settle(res)},{once:true})})}
 
 function settle(res){busy=false;$("spin").disabled=false;
