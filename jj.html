@@ -219,12 +219,18 @@ function fit(){s=Math.min(innerWidth/W,(innerHeight-120)/H);ox=(innerWidth-W*s)/
 let RAF=0;function draw(){if(!RAF)RAF=requestAnimationFrame(()=>{RAF=0;drawNow()})}
 function drawNow(){if(!D)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#0b0c12";ctx.fillRect(0,0,innerWidth,innerHeight);
   ctx.imageSmoothingEnabled=s<1;ctx.drawImage(IMG,ox,oy,W*s,H*s);
-  // sharp images when zoomed in: load each visible Joker's full picture
-  const t=D.tile*s;
-  if(t>72){const c0=Math.max(0,Math.floor(-ox/t)),c1=Math.min(D.cols-1,Math.floor((innerWidth-ox)/t)),
-      r0=Math.max(0,Math.floor(-oy/t)),r1=Math.floor((innerHeight-oy)/t);
+  // sharp images when zoomed in: 192px "zoom sheets" (10x10 Jokers each) first, then each Joker's full picture up close
+  const t=D.tile*s,now=performance.now();let fading=false;
+  const c0=Math.max(0,Math.floor(-ox/t)),c1=Math.min(D.cols-1,Math.floor((innerWidth-ox)/t)),
+        r0=Math.max(0,Math.floor(-oy/t)),r1=Math.min(Math.ceil(D.ids.length/D.cols)-1,Math.floor((innerHeight-oy)/t));
+  const fade=im=>{const a=Math.min(1,(now-(im.t0||0))/180);if(a<1)fading=true;return a};
+  if(SHEETS_OK&&t>26){ctx.imageSmoothingEnabled=true;
+    for(let R=Math.floor(r0/BL);R<=Math.floor(r1/BL);R++)for(let C=Math.floor(c0/BL);C<=Math.floor(c1/BL);C++){
+      const im=sheet(R,C);if(t>40&&im.complete&&im.naturalWidth){ctx.globalAlpha=fade(im);ctx.drawImage(im,ox+C*BL*t,oy+R*BL*t,BL*t,BL*t);ctx.globalAlpha=1}}}
+  if(t>(SHEETS_OK?180:72)){
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const id=D.ids[r*D.cols+c];if(id==null)continue;
-      const im=hiRes(id);if(im&&im.complete&&im.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(im,ox+c*t,oy+r*t,t,t)}}}
+      const im=hiRes(id);if(im&&im.complete&&im.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.globalAlpha=fade(im);ctx.drawImage(im,ox+c*t,oy+r*t,t,t);ctx.globalAlpha=1}}}
+  if(fading)draw();
   if(TEAM.size&&(t>=8||SP==="team"))glow(TEAM,"#ff2d6f",Math.max(4,t*.35),Math.max(1,t*.06),t);
   if(t>=2){glow(GOATS,"#ffd54a",Math.max(6,t*.6),Math.max(1.2,t*.08),t);
     if(t>=10){ctx.save();ctx.lineWidth=Math.max(.6,t*.025);ctx.strokeStyle="#fff7d1";for(const id of GOATS){const p=pos[id];if(p)ctx.strokeRect(ox+p[0]*s+t*.1,oy+p[1]*s+t*.1,t*.8,t*.8)}ctx.restore()}
@@ -244,11 +250,15 @@ function at(cx,cy){const x=(cx-ox)/s,y=(cy-oy)/s;if(x<0||y<0||x>=W||y>=H)return 
 function zoomAt(cx,cy,f){const ns=Math.min(Math.max(s*f,Math.min(innerWidth/W,innerHeight/H)*.5),4);ox=cx-(cx-ox)*ns/s;oy=cy-(cy-oy)*ns/s;s=ns;draw()}
 function full(id){return (D.custom&&D.custom[id])||D.base+id+".png"}
 const HI=new Map();let loading=0;const QUEUE=[];
+const BL=10,SHC=new Map();let SHEETS_OK=true;   // zoom sheets in tiles/ (made by jj_sheets.py); falls back to single pictures if missing
+function sheet(R,C){const k=R+"_"+C;let im=SHC.get(k);if(im){SHC.delete(k);SHC.set(k,im);return im}
+  if(SHC.size>=12){const old=SHC.keys().next().value;SHC.delete(old)}
+  im=new Image();im.onload=()=>{im.t0=performance.now();draw()};im.onerror=()=>{SHEETS_OK=false;draw()};im.src="tiles/t_"+k+".jpg";SHC.set(k,im);return im}
 function hiRes(id){let im=HI.get(id);if(im)return im;
   if(HI.size>400){const k=HI.keys().next().value;HI.delete(k)}   // keep memory small
   im=new Image();HI.set(id,im);QUEUE.push([im,id]);pump();return im}
 function pump(){while(loading<12&&QUEUE.length){const[im,id]=QUEUE.shift();if(!HI.has(id))continue;loading++;
-  im.onload=im.onerror=()=>{loading--;pump();clearTimeout(pump.t);pump.t=setTimeout(draw,60)};im.src=full(id)}}
+  im.onload=()=>{im.t0=performance.now();loading--;pump();draw()};im.onerror=()=>{loading--;pump()};im.src=full(id)}}
 let CLAIM=false,SALE=false,TRADE=false,PRO={},SP=null,ARR=null;
 let GOATS=new Set();const GOAT_EXTRA=[716,760,1122,1370,1629,1822,3606,4265,4513,4586,4770];   // Golden Goats spotted by picture (traits not readable yet)
 const TEAMW="0x699bf284101a76f1";
