@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joker Slots · Jolly Joker Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f2c94c;--pink:#ff2d6f;--green:#22c55e;--bg:#0b0c12}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:#fff;font-family:Barlow,system-ui,sans-serif;
+ background:radial-gradient(ellipse at 50% -10%,#3b1d6b 0,transparent 55%),radial-gradient(ellipse at 50% 120%,#0f3d2a 0,transparent 55%),var(--bg);
+ display:flex;flex-direction:column;align-items:center;padding:18px 12px 40px}
+a{color:var(--gold)}
+.top{width:100%;max-width:880px;display:flex;align-items:center;gap:10px}
+.top a.back{color:#fff;text-decoration:none;background:#1b1d2a;border:1px solid #2c2f44;border-radius:10px;padding:8px 12px;font-weight:800}
+.top .sp{flex:1}
+.top button{background:#1b1d2a;border:1px solid #2c2f44;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer}
+h1{font-family:Bangers,cursive;font-size:clamp(44px,9vw,84px);letter-spacing:3px;margin:14px 0 0;line-height:.9;text-align:center;
+ background:linear-gradient(180deg,#fff6c9,#f2c94c 55%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 18px #f2c94c66)}
+.sub{color:#b9bccc;margin:6px 0 16px;text-align:center}
+.cab{width:100%;max-width:880px;border-radius:28px;padding:18px;position:relative;
+ background:linear-gradient(180deg,#26132f,#140b1d);border:3px solid var(--gold);
+ box-shadow:0 0 0 6px #2a1640,0 0 60px #f2c94c33,inset 0 0 40px #0008}
+.lights{position:absolute;inset:-3px;border-radius:28px;pointer-events:none;
+ background:repeating-conic-gradient(from 0deg,#fff0 0 6deg,#ffe08a 6deg 7deg) border-box;
+ -webkit-mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);
+ border:3px solid transparent;opacity:.35;animation:spinL 8s linear infinite}
+@keyframes spinL{to{transform:rotate(360deg)}}
+.bar{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.pill{background:#0d0e16;border:1px solid #3a2c55;border-radius:14px;padding:8px 14px;min-width:120px}
+.pill small{display:block;color:#9a8fc0;font-weight:800;font-size:11px;letter-spacing:2px}
+.pill b{font-size:26px;font-family:Bangers,cursive;letter-spacing:1px}
+.pill.chips b{color:var(--gold)}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:#07070c;border-radius:18px;padding:12px;border:2px solid #3a2c55;position:relative}
+.reels:before,.reels:after{content:"";position:absolute;left:12px;right:12px;height:34px;z-index:3;pointer-events:none}
+.reels:before{top:12px;background:linear-gradient(#07070cee,#07070c00)}
+.reels:after{bottom:12px;background:linear-gradient(#07070c00,#07070cee)}
+.win-line{position:absolute;left:4px;right:4px;top:50%;height:3px;margin-top:-1px;background:var(--pink);box-shadow:0 0 12px var(--pink);z-index:4;opacity:.55;pointer-events:none}
+.reel{position:relative;overflow:hidden;border-radius:14px;background:#111;aspect-ratio:1/1;border:2px solid #241a36}
+.strip{position:absolute;left:0;top:0;width:100%;will-change:transform}
+.cell{width:100%;aspect-ratio:1/1;background-repeat:no-repeat;position:relative}
+.cell img{width:100%;height:100%;display:block;object-fit:cover}
+.tag{position:absolute;left:8px;bottom:8px;z-index:2;font:800 12px Barlow,sans-serif;letter-spacing:1px;padding:3px 8px;border-radius:999px;background:#000b;border:1px solid #fff3}
+.reel.hit{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 0 26px #f2c94caa}
+.ctrl{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.bet{display:flex;gap:6px}
+.bet button{background:#1b1d2a;border:2px solid #3a2c55;color:#fff;border-radius:12px;padding:10px 14px;font:800 16px Barlow;cursor:pointer}
+.bet button.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 14px #f2c94c55}
+#spin{font-family:Bangers,cursive;font-size:34px;letter-spacing:3px;padding:12px 46px;border-radius:999px;border:0;cursor:pointer;color:#2a1600;
+ background:linear-gradient(180deg,#fff2a8,#f2c94c 50%,#c9961a);box-shadow:0 6px 0 #8a6400,0 0 30px #f2c94c88;transition:transform .08s}
+#spin:active{transform:translateY(4px);box-shadow:0 2px 0 #8a6400}
+#spin:disabled{filter:grayscale(.6) brightness(.8);cursor:wait}
+.msg{min-height:44px;margin-top:12px;text-align:center;font-family:Bangers,cursive;font-size:30px;letter-spacing:2px}
+.msg.big{color:var(--gold);text-shadow:0 0 18px #f2c94c}
+.msg small{display:block;font-family:Barlow;font-size:14px;color:#b9bccc;letter-spacing:0}
+#share{display:none;margin:6px auto 0;background:#000;border:1px solid #444;color:#fff;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer}
+.pay{width:100%;max-width:880px;margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pr{background:#11121b;border:1px solid #2c2f44;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.pr i{font-style:normal;font-size:26px}
+.pr b{display:block}
+.pr span{color:#b9bccc;font-size:13px}
+.pr em{margin-left:auto;font-style:normal;font-family:Bangers,cursive;font-size:24px;color:var(--gold);letter-spacing:1px}
+.note{color:#8a8da0;font-size:13px;margin-top:18px;text-align:center;max-width:640px}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media(max-width:560px){.cab{padding:12px}.reels{gap:6px;padding:6px}.tag{font-size:10px;left:4px;bottom:4px;padding:2px 6px}.tag .tl{display:none}.pill{min-width:0;flex:1}#spin{font-size:28px;padding:10px 34px}}
+</style>
+</head>
+<body>
+<div class="top"><a class="back" href="jj.html">← Joker Wall</a><span class="sp"></span><button id="mute">🔊 Sound</button></div>
+<h1>JOKER SLOTS</h1>
+<div class="sub">Line up three of a kind from the real 5,000 Jolly Jokers. Just for fun: no money, no prizes.</div>
+
+<div class="cab"><div class="lights"></div>
+ <div class="bar">
+  <div class="pill chips"><small>JOKER CHIPS</small><b id="chips">1,000</b></div>
+  <div class="pill"><small>SPINS</small><b id="spins">0</b></div>
+  <div class="pill"><small>BIGGEST WIN</small><b id="best">0</b></div>
+ </div>
+ <div class="reels" id="reels"><div class="win-line"></div></div>
+ <div class="ctrl">
+  <div class="bet" id="bets"><button data-b="10" class="on">10</button><button data-b="50">50</button><button data-b="100">100</button></div>
+  <button id="spin">SPIN</button>
+ </div>
+ <div class="msg" id="msg">Press SPIN (or the space bar)</div>
+ <button id="share">Share on X</button>
+</div>
+
+<div class="pay" id="pay"></div>
+<div class="note">Every Joker on the reels is a real Jolly Joker. The symbols come from their official traits: Golden Goats, gold skin, Team Vault, Laser Eyes and jester hats. Chips are saved in this browser only and have no value.</div>
+<canvas id="fx"></canvas>
+
+<script>
+const $=id=>document.getElementById(id);
+const GOAT_EXTRA=[716,760,1122,1370,1629,1822,3606,4265,4513,4586,4770];
+const TEAMW="0x699bf284101a76f1";
+const SYM=[  // key, label, emoji, weight, pay for 3 (x bet), colour
+ {k:"goat",  l:"GOLDEN GOAT", e:"🐐", w:3,  p:100, c:"#f2c94c"},
+ {k:"gold",  l:"GOLD SKIN",   e:"✨", w:6,  p:25,  c:"#fde68a"},
+ {k:"vault", l:"TEAM VAULT",  e:"🔴", w:10, p:10,  c:"#ff2d6f"},
+ {k:"laser", l:"LASER EYES",  e:"👀", w:12, p:8,   c:"#f87171"},
+ {k:"jester",l:"JESTER HAT",  e:"🃏", w:15, p:5,   c:"#a78bfa"},
+ {k:"joker", l:"JOKER",       e:"😄", w:54, p:2,   c:"#9ca3af"}];
+let D=null,POS={},POOL={},CELL=0,store={};
+try{store=JSON.parse(localStorage.getItem("jjslots")||"{}")}catch(e){}
+let chips=store.chips??1000,spins=store.spins||0,best=store.best||0,bet=10,busy=false,muted=!!store.muted;
+const save=()=>{try{localStorage.setItem("jjslots",JSON.stringify({chips,spins,best,muted}))}catch(e){}};
+const fmt=n=>n.toLocaleString("en-CA");
+function hud(){$("chips").textContent=fmt(chips);$("spins").textContent=fmt(spins);$("best").textContent=fmt(best);$("mute").textContent=muted?"🔇 Muted":"🔊 Sound"}
+
+// ---------- sound ----------
+let AC=null;function tone(f,d=.06,type="square",v=.04){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);
+ o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+const fanfare=big=>[523,659,784,1047,big?1319:0,big?1568:0].filter(Boolean).forEach((f,i)=>setTimeout(()=>tone(f,.18,"triangle",.07),i*110));
+
+// ---------- data ----------
+const j=u=>fetch(u+"?t="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+Promise.all([j("jj.json"),j("jj_traits.json"),j("jj_owners.json")]).then(([d,t,o])=>{
+ D=d;if(!D){$("msg").textContent="Couldn't load the Jokers. Try refreshing.";return}
+ D.ids.forEach((id,i)=>POS[id]=[i%D.cols,Math.floor(i/D.cols)]);
+ const T=(t&&t.traits)||{},own=(o&&o.owners)||{};
+ const goats=new Set(Object.keys(T).filter(k=>T[k].Neckwear==="Golden Goat").map(Number).concat(GOAT_EXTRA));
+ const cat=id=>{const x=T[id]||{};if(goats.has(id))return"goat";if(x.Skin==="Gold")return"gold";
+  if(String(own[id]||"").toLowerCase()===TEAMW)return"vault";if(x.Eyes==="Laser Eyes")return"laser";if(/Jester/.test(x.Head||""))return"jester";return"joker"};
+ SYM.forEach(s=>POOL[s.k]=[]);D.ids.forEach(id=>POOL[cat(id)].push(id));
+ if(!POOL.joker.length)POOL.joker=D.ids.slice();SYM.forEach(s=>{if(!POOL[s.k].length)POOL[s.k]=POOL.joker});
+ build();payTable();hud()});
+
+function payTable(){$("pay").innerHTML=SYM.map(s=>`<div class="pr"><i>${s.e}</i><div><b>${s.e}${s.e}${s.e} ${s.l}</b><span>${POOL[s.k].length.toLocaleString()} real Jokers</span></div><em>${s.p}×</em></div>`).join("")+
+ `<div class="pr"><i>🐐</i><div><b>Any 2 Golden Goats</b><span>Two of the 16</span></div><em>5×</em></div>`}
+
+function cellHTML(id,k){const s=SYM.find(x=>x.k===k),[c,r]=POS[id]||[0,0];
+ return `<div class="cell" style="background-image:url(jj_wall.jpg);background-size:${D.cols*100}% auto;background-position:${c/(D.cols-1)*100}% ${r/(Math.ceil(D.ids.length/D.cols)-1)*100}%">
+ <span class="tag" style="color:${s.c};border-color:${s.c}66">${s.e} <span class="tl">${s.l} · </span>#${id}</span></div>`}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function roll(){let r=Math.random()*SYM.reduce((a,s)=>a+s.w,0);for(const s of SYM){if((r-=s.w)<0)return s.k}return"joker"}
+
+function build(){const R=$("reels");R.querySelectorAll(".reel").forEach(e=>e.remove());
+ for(let i=0;i<3;i++){const k=roll(),id=pick(POOL[k]);const el=document.createElement("div");el.className="reel";
+  el.innerHTML=`<div class="strip">${cellHTML(id,k)}</div>`;R.appendChild(el)}}
+
+function spin(){if(busy||!D)return;if(chips<bet){chips+=500;$("msg").innerHTML="The house is jolly 🃏<small>Here are 500 free chips</small>";save();hud();return}
+ busy=true;$("spin").disabled=true;$("share").style.display="none";chips-=bet;spins++;hud();$("msg").textContent="…";
+ const res=[roll(),roll(),roll()].map(k=>({k,id:pick(POOL[k])}));
+ document.querySelectorAll(".reel").forEach(e=>e.classList.remove("hit"));
+ const reels=[...document.querySelectorAll(".reel")];let done=0;
+ reels.forEach((el,i)=>{const n=18+i*8,strip=el.querySelector(".strip");let h="";
+  for(let j=0;j<n;j++){const k=roll();h+=cellHTML(pick(POOL[k]),k)}
+  h+=cellHTML(res[i].id,res[i].k);strip.innerHTML=h;strip.style.transition="none";strip.style.transform="translateY(0)";
+  const H=el.clientHeight;void strip.offsetHeight;
+  strip.style.transition=`transform ${1.4+i*.55}s cubic-bezier(.12,.6,.18,1)`;strip.style.transform=`translateY(${-n*H}px)`;
+  let ticks=0;const t=setInterval(()=>{tone(300+Math.random()*200,.03);if(++ticks>12+i*5)clearInterval(t)},90);
+  strip.addEventListener("transitionend",()=>{clearInterval(t);tone(180,.08,"sine",.08);
+   // swap in the sharp full-size picture once the reel stops
+   strip.innerHTML=cellHTML(res[i].id,res[i].k);strip.style.transition="none";strip.style.transform="translateY(0)";
+   const img=new Image();img.onload=()=>{const c=strip.querySelector(".cell");if(c){c.style.backgroundImage="none";c.prepend(img)}};img.src=(D.custom&&D.custom[res[i].id])||D.base+res[i].id+".png";
+   if(++done===3)settle(res)},{once:true})})}
+
+function settle(res){busy=false;$("spin").disabled=false;
+ const ks=res.map(r=>r.k),s=SYM.find(x=>x.k===ks[0]),reels=[...document.querySelectorAll(".reel")];
+ let win=0,txt="";
+ if(ks[0]===ks[1]&&ks[1]===ks[2]){win=bet*s.p;txt=`${s.e}${s.e}${s.e} ${s.l}!`;reels.forEach(e=>e.classList.add("hit"))}
+ else if(ks.filter(k=>k==="goat").length===2){win=bet*5;txt="🐐🐐 TWO GOLDEN GOATS!";ks.forEach((k,i)=>k==="goat"&&reels[i].classList.add("hit"))}
+ if(win){chips+=win;best=Math.max(best,win);const big=win>=bet*10;
+  $("msg").className="msg"+(big?" big":"");$("msg").innerHTML=`${txt}<small>+${fmt(win)} chips · Jokers #${res.map(r=>r.id).join(", #")}</small>`;
+  fanfare(big);confetti(big?260:90,ks[0]==="goat"?["#f2c94c","#fff6c9","#b8860b"]:null);
+  $("share").style.display="block";$("share").onclick=()=>{const t=`I just hit ${txt} on Joker Slots 🎰\n\nJokers #${res.map(r=>r.id).join(", #")}\n\nvc15tracker.com/jj_slots.html`;
+   window.open("https://x.com/intent/post?text="+encodeURIComponent(t),"_blank","noopener")}}
+ else{$("msg").className="msg";const near=new Set(ks).size===2;$("msg").innerHTML=near?"So close! 😩<small>Two out of three</small>":"No luck this time<small>Spin again</small>"}
+ save();hud()}
+
+// ---------- confetti ----------
+const cv=$("fx"),cx=cv.getContext("2d");let P=[];
+function confetti(n,cols){cv.width=innerWidth;cv.height=innerHeight;const C=cols||["#f2c94c","#ff2d6f","#22c55e","#a78bfa","#38bdf8"];
+ for(let i=0;i<n;i++)P.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+3,c:C[i%C.length],a:Math.random()*6,life:120+Math.random()*60});
+ if(P.length===n)requestAnimationFrame(fx)}
+function fx(){cx.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>--p.life>0);for(const p of P){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()}
+ if(P.length)requestAnimationFrame(fx);else cx.clearRect(0,0,cv.width,cv.height)}
+
+$("spin").onclick=spin;
+addEventListener("keydown",e=>{if(e.code==="Space"&&e.target.tagName!=="BUTTON"){e.preventDefault();spin()}});
+$("bets").onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;bet=+b.dataset.b;document.querySelectorAll("#bets button").forEach(x=>x.classList.toggle("on",x===b))};
+$("mute").onclick=()=>{muted=!muted;save();hud()};
+hud();
+</script>
+</body>
+</html>

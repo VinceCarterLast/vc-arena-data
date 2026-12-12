@@ -183,6 +183,7 @@ footer{position:fixed;bottom:0;left:0;right:0;z-index:5;text-align:center;paddin
     <button id="mineBtn" title="See which Jokers a wallet holds">👛 My Jokers</button>
     <button id="filt" hidden>🎛️ Filter</button>
     <a href="jj_history.html" title="The Jolly Joker story"><button type="button">📜 History</button></a>
+    <a href="jj_slots.html" title="Joker Slots, just for fun"><button type="button">🎰 Slots</button></a>
     <button id="fit" title="See the whole wall">⤢</button>
   </div>
 </header>
@@ -321,7 +322,7 @@ function visas(id,p,trd,pr,ver,rk,tr){   // entry stamps on the second page, ear
   L.push(["circle","#5b2bbf","OWN THE MOMENT","LIFETIME MEMBER","EST. 2022"]);
   if(ARR){const a=ARR.arrived&&ARR.arrived[id],ow=String(OWN&&OWN.owners[id]||p&&p.w||"").toLowerCase();   // from the Flow blockchain
     if(a&&(!ow||String(a.to||"").toLowerCase()===ow))L.push(["oval","#0e7490",a.d<"2023-03-16"?"EARLY HOLDER":"ENTRY","ARRIVED IN WALLET",fd(a.d)]);
-    else if(!a&&ARR.since)L.push(["oval","#0e7490","LONG-TIME HOLDER","HELD SINCE BEFORE",fd(ARR.since).slice(3)])}
+    else if(!a&&ARR.since)L.push(["oval","#0e7490","HOLDER","SINCE BEFORE",fd(ARR.since).slice(3)])}
   if(p)L.push(["rect","#1d4ed8","CLAIMED","JOKER PASSPORT",cs||"VC15 TRACKER"]);
   if(ver)L.push(["oval","#0f766e","VERIFIED","WALLET MATCH","ON-CHAIN"]);
   if(GOATS.has(Number(id)))L.push(["circle","#b8860b","GOLDEN GOAT","1 OF 16","🐐"]);
