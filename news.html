@@ -65,6 +65,7 @@ footer{text-align:center;color:var(--muted);font:800 13px 'Barlow Condensed',san
 .listh{font:900 20px 'Barlow Condensed',sans-serif;margin:14px 2px 8px}
 @media (max-width:600px){.sect{gap:6px}.sect button{min-width:0;font-size:14px;padding:9px 4px;line-height:1.15}}
 .sect button{min-width:0}
+.ico{display:inline-block;white-space:nowrap;margin-right:3px}.ico small{font-size:.65em;font-weight:700;color:var(--muted);margin-left:1px}
 </style>
 </head>
 <body>
@@ -248,6 +249,10 @@ function onDay(y,m,d){const md=`${pad(m+1)}-${pad(d)}`,full=`${y}-${md}`;
 function evHTML(e,y,m,d,showDate){const[ic,lab,c]=CK[e.k]||CK.ts;const when=new Date(y,m,d).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
   const yr=e.k==="hist"?`<span class="yrs">${e.yrs} year${e.yrs>1?"s":""} ago</span>`:(e.k==="vc"||e.k==="moment")&&e.yrs>0?`<span class="yrs">${e.t.includes("birthday")?"turns "+e.yrs:e.yrs+" years"}</span>`:"";
   return `<div class="ev" style="--c:${c}"><div class="d">${ic} ${lab}${showDate?" · "+when:""}${(e.k==="vc"||e.k==="moment"||e.k==="hist")?" · "+e.d.slice(0,4):""}</div><h3>${esc(e.t)}${yr}${e.e?`<span class="yrs">${(()=>{const a=new Date(e.d+"T12:00"),b=new Date(e.e+"T12:00"),c=new Date(y,m,d,12),n=Math.round((b-a)/864e5)+1,i=Math.round((c-a)/864e5)+1;return i>=1&&i<=n?"day "+i+" of "+n:n+" days"})()}</span>`:""}</h3><p>${esc(e.x)}</p></div>`}
+const spanDays=e=>e.e?Math.round((new Date(e.e+"T12:00")-new Date(e.d+"T12:00"))/864e5)+1:1,isLong=e=>spanDays(e)>4;
+// Long events show an icon on their first and last day only; "Happening now" lists them in between.
+function dayIcons(ev,f){const n={};ev.filter(e=>!e.e||(isLong(e)&&(e.d===f||e.e===f))).forEach(e=>{const i=(CK[e.k]||CK.ts)[0];n[i]=(n[i]||0)+1});
+  return Object.entries(n).map(([i,c])=>`<span class="ico">${i}${c>1?`<small>${c}</small>`:""}</span>`).join("")}
 function renderCal(){const now=new Date();if(!CM)CM=new Date(now.getFullYear(),now.getMonth(),1);
   const y=CM.getFullYear(),m=CM.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
   document.getElementById("sum").innerHTML="";document.getElementById("tabs").innerHTML="";
@@ -257,11 +262,14 @@ function renderCal(){const now=new Date();if(!CM)CM=new Date(now.getFullYear(),n
   h+=["SUN","MON","TUE","WED","THU","FRI","SAT"].map(x=>`<div class="dow">${x}</div>`).join("");
   for(let i=0;i<first;i++)h+=`<div class="day out"></div>`;
   for(let d=1;d<=days;d++){const ev=onDay(y,m,d),isT=ymd(now)===`${y}-${pad(m+1)}-${pad(d)}`,sel=CSEL===`${y}-${pad(m+1)}-${pad(d)}`;
-    h+=`<div class="day${isT?" today":""}${sel?" sel":""}" data-day="${d}"><div class="n">${d}</div><div class="ic">${ev.filter(e=>!e.e||e.d===`${y}-${pad(m+1)}-${pad(d)}`).map(e=>(CK[e.k]||CK.ts)[0]).join("")}</div>${ev.filter(e=>e.e).map(e=>{const f=`${y}-${pad(m+1)}-${pad(d)}`,st=e.d===f,en=e.e===f;return `<div class="bar${st?" s":""}${en?" e":""}" style="background:${(CK[e.k]||CK.ts)[2]}" title="${esc(e.t)}">${st?esc(e.t):""}</div>`}).join("")}</div>`}
+    h+=`<div class="day${isT?" today":""}${sel?" sel":""}" data-day="${d}"><div class="n">${d}</div><div class="ic">${dayIcons(ev,`${y}-${pad(m+1)}-${pad(d)}`)}</div>${ev.filter(e=>e.e&&!isLong(e)).map(e=>{const f=`${y}-${pad(m+1)}-${pad(d)}`,st=e.d===f,en=e.e===f;return `<div class="bar${st?" s":""}${en?" e":""}" style="background:${(CK[e.k]||CK.ts)[2]}" title="${esc(e.t)}">${st?esc(e.t):""}</div>`}).join("")}</div>`}
   h+=`</div><div class="legend">${Object.values(CK).map(([i,l])=>`<span>${i} ${l}</span>`).join("")}</div></div>`;
   if(CSEL){const[sy,sm,sd]=CSEL.split("-").map(Number),ev=onDay(sy,sm-1,sd);
     h+=`<div class="listh">${new Date(sy,sm-1,sd).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}</div>`+(ev.map(e=>evHTML(e,sy,sm-1,sd,false)).join("")||`<p style="color:var(--muted)">Nothing on this day.</p>`)}
-  else{let up="";for(let i=0;i<45;i++){const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);up+=onDay(t.getFullYear(),t.getMonth(),t.getDate()).map(e=>evHTML(e,t.getFullYear(),t.getMonth(),t.getDate(),true)).join("")}
+  else{let up="";const seen=new Set(),run=onDay(now.getFullYear(),now.getMonth(),now.getDate()).filter(e=>e.e&&e.d<ymd(now)).sort((a,b)=>a.e<b.e?-1:1);
+    run.forEach(e=>seen.add(e.d+e.t));
+    if(run.length)h+=`<div class="listh">Happening now</div>`+run.map(e=>evHTML(e,now.getFullYear(),now.getMonth(),now.getDate(),false)).join("");
+    for(let i=0;i<45;i++){const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);up+=onDay(t.getFullYear(),t.getMonth(),t.getDate()).filter(e=>{if(!e.e)return true;const k=e.d+e.t;if(seen.has(k))return false;seen.add(k);return true}).map(e=>evHTML(e,t.getFullYear(),t.getMonth(),t.getDate(),true)).join("")}
     h+=`<div class="listh">Coming up · next 45 days</div>`+(up||`<p style="color:var(--muted)">Nothing in the next 45 days.</p>`)}
   document.getElementById("list").innerHTML=h;
   document.getElementById("cPrev").onclick=e=>{e.stopPropagation();CM=new Date(y,m-1,1);CSEL=null;renderCal()};

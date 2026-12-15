@@ -972,7 +972,7 @@
   {
    "date": "2026-12-09",
    "kind": "ts",
-   "title": "Set challenges open (3 PM ET)",
+   "title": "Set challenges (end Jan 4, 11 PM ET)",
    "detail": "Complete Mythic Motion or Mojo first for an Omega /1. Equinox and Clamps rewards too. Lock one of every play, any parallel.",
    "end": "2027-01-04",
    "repeat": false
@@ -1087,8 +1087,8 @@
   {
    "date": "2026-12-14",
    "kind": "ts",
-   "title": "Jayson Tatum NBA Cup MVP trade-in (ends Dec 21, 3 PM ET)",
-   "detail": "Trade in Moments to earn his NBA Cup MVP Moment. $10 minimum, top 25,000 collectors win.",
+   "title": "Jayson Tatum Top Shot This trade-in auction (ends Mon, Dec 21, 3 PM ET)",
+   "detail": "Bid with your Moments to earn his NBA Cup MVP Moment. $10 minimum, top 25,000 collectors win.",
    "repeat": false,
    "end": "2026-12-21"
   },
@@ -1123,8 +1123,15 @@
   {
    "date": "2026-12-15",
    "kind": "ts",
-   "title": "Coffee with Coultin: Top Shot talk (8 AM ET)",
+   "title": "Coffee with Coultin: live Top Shot talk (8 AM ET)",
    "detail": "Live on X (@coultin) and his YouTube.",
+   "repeat": false
+  },
+  {
+   "date": "2026-12-15",
+   "kind": "wheel",
+   "title": "The Wheel: To be determined",
+   "detail": "Top Shot hasn't announced this stat yet. Check back on the day.",
    "repeat": false
   },
   {
@@ -1135,10 +1142,24 @@
    "repeat": false
   },
   {
+   "date": "2026-12-16",
+   "kind": "wheel",
+   "title": "The Wheel: To be determined",
+   "detail": "Top Shot hasn't announced this stat yet. Check back on the day.",
+   "repeat": false
+  },
+  {
    "date": "2026-12-17",
    "kind": "ts",
    "title": "Origins Overtime Pack + trade-in auction",
    "detail": "New Overtime Pack today (check Top Shot for the player and time). Trade-in auction 11 AM to 6 PM ET: bid Rookie Debut Moments from any season, top 50 bids each win a pack.",
+   "repeat": false
+  },
+  {
+   "date": "2026-12-17",
+   "kind": "wheel",
+   "title": "The Wheel: To be determined",
+   "detail": "Top Shot hasn't announced this stat yet. Check back on the day.",
    "repeat": false
   },
   {
@@ -1156,10 +1177,25 @@
    "repeat": false
   },
   {
+   "date": "2026-12-18",
+   "kind": "wheel",
+   "title": "The Wheel: To be determined",
+   "detail": "Top Shot hasn't announced this stat yet. Check back on the day.",
+   "repeat": false
+  },
+  {
    "date": "2026-12-19",
    "kind": "give",
    "title": "Bears at Bills",
    "detail": "8:20 PM ET · score predictor giveaway on X",
+   "repeat": false
+  },
+  {
+   "date": "2026-12-19",
+   "end": "2026-12-20",
+   "kind": "wheel",
+   "title": "The Wheel: To be determined (weekend)",
+   "detail": "Top Shot hasn't announced this stat yet. Check back on the day.",
    "repeat": false
   },
   {
