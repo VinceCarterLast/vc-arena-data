@@ -264,13 +264,17 @@ function renderCal(){const now=new Date();if(!CM)CM=new Date(now.getFullYear(),n
   for(let d=1;d<=days;d++){const ev=onDay(y,m,d),isT=ymd(now)===`${y}-${pad(m+1)}-${pad(d)}`,sel=CSEL===`${y}-${pad(m+1)}-${pad(d)}`;
     h+=`<div class="day${isT?" today":""}${sel?" sel":""}" data-day="${d}"><div class="n">${d}</div><div class="ic">${dayIcons(ev,`${y}-${pad(m+1)}-${pad(d)}`)}</div>${ev.filter(e=>e.e&&!isLong(e)).map(e=>{const f=`${y}-${pad(m+1)}-${pad(d)}`,st=e.d===f,en=e.e===f;return `<div class="bar${st?" s":""}${en?" e":""}" style="background:${(CK[e.k]||CK.ts)[2]}" title="${esc(e.t)}">${st?esc(e.t):""}</div>`}).join("")}</div>`}
   h+=`</div><div class="legend">${Object.values(CK).map(([i,l])=>`<span>${i} ${l}</span>`).join("")}</div></div>`;
-  if(CSEL){const[sy,sm,sd]=CSEL.split("-").map(Number),ev=onDay(sy,sm-1,sd);
-    h+=`<div class="listh">${new Date(sy,sm-1,sd).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}</div>`+(ev.map(e=>evHTML(e,sy,sm-1,sd,false)).join("")||`<p style="color:var(--muted)">Nothing on this day.</p>`)}
-  else{let up="";const seen=new Set(),run=onDay(now.getFullYear(),now.getMonth(),now.getDate()).filter(e=>e.e&&e.d<ymd(now)).sort((a,b)=>a.e<b.e?-1:1);
-    run.forEach(e=>seen.add(e.d+e.t));
-    if(run.length)h+=`<div class="listh">Happening now</div>`+run.map(e=>evHTML(e,now.getFullYear(),now.getMonth(),now.getDate(),false)).join("");
-    for(let i=0;i<45;i++){const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);up+=onDay(t.getFullYear(),t.getMonth(),t.getDate()).filter(e=>{if(!e.e)return true;const k=e.d+e.t;if(seen.has(k))return false;seen.add(k);return true}).map(e=>evHTML(e,t.getFullYear(),t.getMonth(),t.getDate(),true)).join("")}
-    h+=`<div class="listh">Coming up · next 45 days</div>`+(up||`<p style="color:var(--muted)">Nothing in the next 45 days.</p>`)}
+  // A day's own events come first; longer events that started earlier go under their own heading.
+  const dayList=(yy,mm,dd,label,runLabel)=>{const f=`${yy}-${pad(mm+1)}-${pad(dd)}`,ev=onDay(yy,mm,dd),old=e=>e.e&&e.d<f,own=ev.filter(e=>!old(e)),run=ev.filter(old).sort((a,b)=>a.e<b.e?-1:1);
+    const card=e=>evHTML(e,yy,mm,dd,false);
+    return `<div class="listh">${label}</div>`+(own.map(card).join("")||`<p style="color:var(--muted)">Nothing new on this day.</p>`)+(run.length?`<div class="listh">${runLabel}</div>`+run.map(card).join(""):"")};
+  const dname=(a,b,c)=>new Date(a,b,c).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+  const ty=now.getFullYear(),tm=now.getMonth(),td=now.getDate();
+  if(CSEL&&CSEL!==ymd(now)){const[sy,sm,sd]=CSEL.split("-").map(Number);h+=dayList(sy,sm-1,sd,dname(sy,sm-1,sd),"Also running that day")}
+  else{h+=dayList(ty,tm,td,"Today · "+dname(ty,tm,td),"Happening now");
+    let up="";const seen=new Set(onDay(ty,tm,td).filter(e=>e.e).map(e=>e.d+e.t));
+    if(!CSEL){for(let i=1;i<=45;i++){const t=new Date(ty,tm,td+i);up+=onDay(t.getFullYear(),t.getMonth(),t.getDate()).filter(e=>{if(!e.e)return true;const k=e.d+e.t;if(seen.has(k))return false;seen.add(k);return true}).map(e=>evHTML(e,t.getFullYear(),t.getMonth(),t.getDate(),true)).join("")}
+    h+=`<div class="listh">Coming up · next 45 days</div>`+(up||`<p style="color:var(--muted)">Nothing in the next 45 days.</p>`)}}
   document.getElementById("list").innerHTML=h;
   document.getElementById("cPrev").onclick=e=>{e.stopPropagation();CM=new Date(y,m-1,1);CSEL=null;renderCal()};
   document.getElementById("cNext").onclick=e=>{e.stopPropagation();CM=new Date(y,m+1,1);CSEL=null;renderCal()};
