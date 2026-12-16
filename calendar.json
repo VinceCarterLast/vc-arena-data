@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "events": [
   {
    "date": "1977-01-26",
@@ -1144,9 +1144,9 @@
   {
    "date": "2026-12-16",
    "kind": "wheel",
-   "title": "The Wheel: To be determined",
-   "detail": "Top Shot hasn't announced this stat yet. Check back on the day.",
-   "repeat": false
+   "repeat": false,
+   "title": "The Wheel: Free Throws Made",
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
   },
   {
    "date": "2026-12-17",
