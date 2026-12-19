@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "events": [
   {
    "date": "1977-01-26",
@@ -1192,11 +1192,11 @@
   },
   {
    "date": "2026-12-19",
-   "end": "2026-12-20",
    "kind": "wheel",
-   "title": "The Wheel: To be determined (weekend)",
-   "detail": "Top Shot hasn't announced this stat yet. Check back on the day.",
-   "repeat": false
+   "repeat": false,
+   "title": "The Wheel: Threes Made (weekend)",
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader. Sat + Sun combined.",
+   "end": "2026-12-20"
   },
   {
    "date": "2026-12-21",
