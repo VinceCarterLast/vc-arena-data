@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-25",
  "events": [
   {
    "date": "1977-01-26",
@@ -1252,6 +1252,13 @@
    "kind": "ts",
    "title": "Christmas drop",
    "detail": "From the Top Shot 2026-27 roadmap."
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "wheel",
+   "repeat": false,
+   "title": "The Wheel: Assists",
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
   },
   {
    "date": "2026-12-31",
