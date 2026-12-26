@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "events": [
   {
    "date": "1977-01-26",
@@ -1259,6 +1259,14 @@
    "repeat": false,
    "title": "The Wheel: Assists",
    "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
+   "date": "2026-12-26",
+   "kind": "wheel",
+   "repeat": false,
+   "title": "The Wheel: Field Goals Made (weekend)",
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader. Sat + Sun combined.",
+   "end": "2026-12-27"
   },
   {
    "date": "2026-12-31",
