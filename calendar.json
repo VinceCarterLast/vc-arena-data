@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "events": [
   {
    "date": "1977-01-26",
@@ -1280,6 +1280,13 @@
    "kind": "wheel",
    "repeat": false,
    "title": "The Wheel: Steals + Blocks",
+   "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
+  },
+  {
+   "date": "2026-12-30",
+   "kind": "wheel",
+   "repeat": false,
+   "title": "The Wheel: Blocks",
    "detail": "Lock a Top Shot Debut, Rare, Legendary or Ultimate of the leader."
   },
   {
